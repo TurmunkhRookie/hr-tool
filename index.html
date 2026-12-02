@@ -15,6 +15,7 @@
     input:focus, select:focus { border-color: #2ec866; }
     button { background: #2ec866; color: #0e141e; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     button:hover { background: #25a854; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sec { background: #334155; color: #f8fafc; }
     button.sec:hover { background: #475569; }
     button.cam { background: #2563eb; color: #fff; width: 100%; }
@@ -31,15 +32,15 @@
     /* Webcam Scanner UI (0 RAM/CPU until opened) */
     .cam-box { display: none; flex-direction: column; align-items: center; gap: 8px; background: #090d14; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
     .cam-box.active { display: flex; }
-    .video-wrap { position: relative; width: 100%; max-height: 220px; border-radius: 6px; overflow: hidden; background: #000; }
+    .video-wrap { position: relative; width: 100%; height: 220px; border-radius: 6px; overflow: hidden; background: #000; }
     video { width: 100%; height: 220px; display: block; transform: scaleX(-1); object-fit: cover; }
-    .face-ring { position: absolute; top: 50%; left: 50%; width: 130px; height: 165px; transform: translate(-50%, -50%); border: 2px dashed rgba(46, 200, 102, 0.75); border-radius: 50%; pointer-events: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .face-ring { position: absolute; top: 50%; left: 50%; width: 132px; height: 168px; transform: translate(-50%, -50%); border: 2px dashed rgba(46, 200, 102, 0.75); border-radius: 50%; pointer-events: none; transition: border-color 0.2s, box-shadow 0.2s; }
     .face-ring.locked { border-style: solid; border-color: #2ec866; box-shadow: 0 0 18px rgba(46, 200, 102, 0.45); }
     .scan-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .scan-bar-fill { height: 100%; width: 0%; background: #2ec866; transition: width 0.15s ease; }
 
     .divider { text-align: center; font-size: 11px; color: #64748b; margin: 2px 0; }
-    #statusMsg { font-size: 12px; color: #f87171; min-height: 16px; }
+    #statusMsg { font-size: 12px; color: #f87171; min-height: 16px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -49,7 +50,7 @@
       <button class="ghost" id="toggleOwnerBtn">v1.2</button>
     </div>
 
-    <!-- Public Decoy Tool: Quick Problem Search + Big-O Cheat Sheet -->
+    <!-- Public Decoy Tool -->
     <div class="row">
       <select id="pubDomain" style="max-width: 145px;">
         <option value="algorithms">Algorithms</option>
@@ -82,12 +83,10 @@
 
     <!-- Hidden Private Workspace Unlock Drawer -->
     <div class="unlock-box" id="unlockBox">
-      <!-- Option 1: Fast Auto-Scanning Webcam Unlock -->
       <div id="faceUnlockSection" style="display:none;">
-        <button class="cam" id="startFaceScanBtn">📷 Face Scan Unlock</button>
+        <button class="cam" id="startFaceScanBtn">📷 128-D Biometric Face Unlock</button>
       </div>
 
-      <!-- Live Camera Scanner (stays off until clicked) -->
       <div class="cam-box" id="camBox">
         <div class="video-wrap">
           <video id="webcamVideo" autoplay playsinline muted></video>
@@ -95,20 +94,18 @@
         </div>
         <div class="scan-bar-bg"><div class="scan-bar-fill" id="scanBarFill"></div></div>
         <div class="row" style="width:100%; margin:0;">
-          <button id="manualSnapBtn" style="flex:1;">⚡ Snap Now</button>
-          <button class="sec" id="cancelCamBtn">Cancel</button>
+          <button class="sec" id="cancelCamBtn" style="width:100%;">Cancel Scan</button>
         </div>
       </div>
 
       <div class="divider" id="fallbackDivider" style="display:none;">— or use GitHub token fallback —</div>
 
-      <!-- Option 2: GitHub Token Fallback (always available) -->
       <div style="font-size: 11px; color: #94a3b8;">Sign in with GitHub username & token:</div>
       <input type="text" id="ghUser" placeholder="GitHub Username (TurmunkhRookie)" />
       <input type="password" id="ghToken" placeholder="GitHub Access Token (github_pat_...)" />
       <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:#94a3b8; cursor:pointer;">
         <input type="checkbox" id="enrollFaceCheck" style="width:auto;" checked />
-        Enroll / update face scan after token unlock
+        Enroll / re-calibrate 128-D face profile after token unlock
       </label>
       <button id="unlockBtn">Unlock Private Workspace</button>
       <div id="statusMsg"></div>
@@ -116,7 +113,6 @@
   </div>
 
   <script>
-    // Public search action
     document.getElementById("pubSearchBtn").onclick = () => {
       const domain = document.getElementById("pubDomain").value;
       const q = document.getElementById("pubQuery").value.trim();
@@ -134,20 +130,21 @@
     const scanBarFill = document.getElementById("scanBarFill");
     const faceUnlockSection = document.getElementById("faceUnlockSection");
     const fallbackDivider = document.getElementById("fallbackDivider");
+    const startFaceScanBtn = document.getElementById("startFaceScanBtn");
 
     let activeStream = null;
     let scanLoopActive = false;
-    let camMode = "verify"; // "verify" | "enroll"
+    let camMode = "verify";
     let pendingUser = "";
     let pendingToken = "";
-    let landmarkerPromise = null;
-    let latestSingleVec = null;
+    let faceApiReadyPromise = null;
+    let failedAttempts = 0;
 
     function refreshFaceUI() {
       const enrolled = Boolean(
-        localStorage.getItem("hr_face_vec") &&
-        localStorage.getItem("hr_face_enc") &&
-        localStorage.getItem("hr_face_pad")
+        localStorage.getItem("hr_face_v2_vec") &&
+        localStorage.getItem("hr_face_v2_enc") &&
+        localStorage.getItem("hr_face_v2_pad")
       );
       faceUnlockSection.style.display = enrolled ? "block" : "none";
       fallbackDivider.style.display = enrolled ? "block" : "none";
@@ -177,167 +174,62 @@
       statusMsg.textContent = "Camera stopped. Enter your GitHub token below.";
     };
 
-    // Lazy-load 3D MediaPipe FaceLandmarker ONLY when camera opens (with 4s timeout fallback)
-    function getFaceLandmarker() {
-      if (landmarkerPromise) return landmarkerPromise;
-      landmarkerPromise = (async () => {
+    // Lazy-load 128-D neural face recognition models ONLY when scanner opens
+    function loadFaceRecognitionModels() {
+      if (faceApiReadyPromise) return faceApiReadyPromise;
+      faceApiReadyPromise = (async () => {
         try {
-          const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000));
-          const loader = (async () => {
-            const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
-            const fileset = await vision.FilesetResolver.forVisionTasks(
-              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-            );
-            return await vision.FaceLandmarker.createFromOptions(fileset, {
-              baseOptions: {
-                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-                delegate: "GPU"
-              },
-              runningMode: "VIDEO",
-              numFaces: 1,
-              minFaceDetectionConfidence: 0.65,
-              minFacePresenceConfidence: 0.65
+          if (!window.faceapi) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js";
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
             });
-          })();
-          return await Promise.race([loader, timeout]);
+          }
+          const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/";
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ]);
+          return true;
         } catch (e) {
-          return null; // Gracefully use built-in edge/geometry engine if offline or firewalled
+          faceApiReadyPromise = null;
+          return false;
         }
       })();
-      return landmarkerPromise;
+      return faceApiReadyPromise;
     }
 
-    // 3D Euclidean distance between two landmarks
-    function d3(a, b) {
-      return Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.7);
+    function euclideanDist(a, b) {
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        sum += d * d;
+      }
+      return Math.sqrt(sum);
     }
 
-    // Extract 24 scale- & lighting-invariant 3D craniofacial ratios centered against average face
-    function compute3DLandmarkVector(lm) {
-      const iod = d3(lm[33], lm[263]); // Outer eye corner span
-      if (iod < 0.06) return null; // Face too far away
-
-      // Reject extreme head yaw/tilt so measurements stay accurate
-      const noseCenter = (lm[1].x - (lm[33].x + lm[263].x) * 0.5) / iod;
-      if (Math.abs(noseCenter) > 0.22) return null;
-
-      const rawRatios = [
-        d3(lm[133], lm[362]) / iod,                                      // Inner eye gap
-        d3(lm[33], lm[133]) / iod,                                       // Left eye width
-        d3(lm[263], lm[362]) / iod,                                      // Right eye width
-        d3(lm[168], lm[1]) / iod,                                        // Nose bridge length
-        d3(lm[168], lm[2]) / iod,                                        // Nose height
-        d3(lm[98], lm[327]) / iod,                                       // Nostril width
-        Math.abs(lm[1].z - (lm[33].z + lm[263].z) * 0.5) / iod,          // Nose tip z-protrusion
-        d3(lm[61], lm[291]) / iod,                                       // Mouth width
-        d3(lm[2], lm[13]) / iod,                                         // Philtrum length
-        d3(lm[14], lm[152]) / iod,                                       // Chin height
-        d3(lm[2], lm[152]) / iod,                                        // Lower face height
-        d3(lm[10], lm[168]) / iod,                                       // Forehead-to-bridge
-        d3(lm[10], lm[152]) / iod,                                       // Total face height
-        d3(lm[234], lm[454]) / iod,                                      // Cheekbone width
-        d3(lm[172], lm[397]) / iod,                                      // Jaw width
-        d3(lm[172], lm[397]) / (d3(lm[234], lm[454]) || 1),              // Jaw-to-cheek taper
-        d3(lm[234], lm[454]) / (d3(lm[10], lm[152]) || 1),               // Width-to-height index
-        (d3(lm[105], lm[159]) + d3(lm[334], lm[386])) / (2 * iod),       // Brow-to-eye height
-        d3(lm[70], lm[300]) / iod,                                       // Outer brow span
-        d3(lm[107], lm[336]) / iod,                                      // Inner brow spacing
-        (d3(lm[33], lm[61]) + d3(lm[263], lm[291])) / (2 * iod),         // Eye-to-mouth diagonal
-        (d3(lm[1], lm[172]) + d3(lm[1], lm[397])) / (2 * iod),           // Nose-to-jaw angle
-        (Math.abs(lm[234].z - lm[1].z) + Math.abs(lm[454].z - lm[1].z)) / (2 * iod), // Cheek depth
-        Math.abs(lm[152].z - lm[2].z) / iod                              // Chin z-projection
-      ];
-
-      // Canonical neutral-face baseline so cosine similarity separates individuals sharply
-      const baseline = [
-        0.36, 0.32, 0.32, 0.52, 0.58, 0.40, 0.28, 0.54,
-        0.18, 0.34, 0.62, 0.65, 1.82, 1.48, 1.18, 0.80,
-        0.81, 0.16, 1.12, 0.26, 0.78, 0.95, 0.65, 0.12
-      ];
-
-      const diff = rawRatios.map((v, i) => v - baseline[i]);
-      const mag = Math.hypot(...diff) || 1;
-      return { engine: "3d", vec: diff.map(v => v / mag) };
+    function cosineSim(a, b) {
+      let dot = 0, ma = 0, mb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        ma += a[i] * a[i];
+        mb += b[i] * b[i];
+      }
+      return dot / ((Math.sqrt(ma) * Math.sqrt(mb)) || 1);
     }
 
-    // Fallback engine: Sobel gradient + centered facial grid (lighting-invariant)
-    async function computeFallbackEdgeVector(video) {
-      const size = 32;
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
-
-      let sx = video.videoWidth * 0.28;
-      let sy = video.videoHeight * 0.16;
-      let sw = video.videoWidth * 0.44;
-      let sh = video.videoHeight * 0.68;
-
-      if ("FaceDetector" in window) {
-        try {
-          const det = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
-          const faces = await det.detect(video);
-          if (!faces.length) return null;
-          const b = faces[0].boundingBox;
-          sx = b.x; sy = b.y; sw = b.width; sh = b.height;
-        } catch (e) {}
+    function averageDescriptors(list) {
+      const len = list[0].length;
+      const out = new Array(len).fill(0);
+      for (const vec of list) {
+        for (let i = 0; i < len; i++) out[i] += vec[i];
       }
-
-      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, size, size);
-      const rgba = ctx.getImageData(0, 0, size, size).data;
-      const gray = new Float32Array(size * size);
-      for (let i = 0; i < size * size; i++) {
-        gray[i] = 0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2];
-      }
-
-      // Laplacian sharpness check (rejects blurry motion frames)
-      let lapVar = 0;
-      for (let y = 1; y < size - 1; y++) {
-        for (let x = 1; x < size - 1; x++) {
-          const idx = y * size + x;
-          const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - size] - gray[idx + size];
-          lapVar += lap * lap;
-        }
-      }
-      if (lapVar / (size * size) < 45) return null;
-
-      // Downsample Sobel edge magnitudes into 8x8 horizontal + 8x8 vertical gradients (128-D)
-      const feat = [];
-      for (let gy = 0; gy < 8; gy++) {
-        for (let gx = 0; gx < 8; gx++) {
-          let gxSum = 0, gySum = 0;
-          for (let py = gy * 4; py < (gy + 1) * 4; py++) {
-            for (let px = gx * 4; px < (gx + 1) * 4; px++) {
-              const x0 = Math.max(0, px - 1), x1 = Math.min(size - 1, px + 1);
-              const y0 = Math.max(0, py - 1), y1 = Math.min(size - 1, py + 1);
-              gxSum += Math.abs(gray[py * size + x1] - gray[py * size + x0]);
-              gySum += Math.abs(gray[y1 * size + px] - gray[y0 * size + px]);
-            }
-          }
-          feat.push(gxSum / 16, gySum / 16);
-        }
-      }
-      const mean = feat.reduce((a, b) => a + b, 0) / feat.length;
-      const norm = feat.map(v => v - mean);
-      const mag = Math.hypot(...norm) || 1;
-      return { engine: "edge", vec: norm.map(v => v / mag) };
-    }
-
-    function averageNormalizedVectors(samples) {
-      const len = samples[0].length;
-      const avg = new Array(len).fill(0);
-      for (const s of samples) {
-        for (let i = 0; i < len; i++) avg[i] += s[i];
-      }
-      const mag = Math.hypot(...avg) || 1;
-      return avg.map(v => v / mag);
-    }
-
-    function cosineSimilarity(a, b) {
-      if (!a || !b || a.length !== b.length) return -1;
-      let dot = 0;
-      for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
-      return dot;
+      for (let i = 0; i < len; i++) out[i] /= list.length;
+      return out;
     }
 
     function xorEncrypt(text, keyArr) {
@@ -354,59 +246,79 @@
       return new TextDecoder().decode(out);
     }
 
-    async function completeFaceScan(averagedSample) {
+    async function handleScanComplete(avgDescriptor) {
       if (camMode === "enroll") {
         const pad = crypto.getRandomValues(new Uint8Array(32));
-        localStorage.setItem("hr_face_user", pendingUser);
-        localStorage.setItem("hr_face_engine", averagedSample.engine);
-        localStorage.setItem("hr_face_vec", JSON.stringify(averagedSample.vec));
-        localStorage.setItem("hr_face_pad", JSON.stringify(Array.from(pad)));
-        localStorage.setItem("hr_face_enc", xorEncrypt(pendingToken, pad));
+        localStorage.setItem("hr_face_v2_user", pendingUser);
+        localStorage.setItem("hr_face_v2_vec", JSON.stringify(avgDescriptor));
+        localStorage.setItem("hr_face_v2_pad", JSON.stringify(Array.from(pad)));
+        localStorage.setItem("hr_face_v2_enc", xorEncrypt(pendingToken, pad));
+        failedAttempts = 0;
+        startFaceScanBtn.disabled = false;
         stopCamera();
         refreshFaceUI();
         await fetchVault(pendingUser, pendingToken);
         return;
       }
 
-      const savedEngine = localStorage.getItem("hr_face_engine") || "3d";
-      const savedVec = JSON.parse(localStorage.getItem("hr_face_vec") || "null");
-      const savedPad = JSON.parse(localStorage.getItem("hr_face_pad") || "null");
-      const savedEnc = localStorage.getItem("hr_face_enc");
-      const savedUser = localStorage.getItem("hr_face_user");
+      const savedVec = JSON.parse(localStorage.getItem("hr_face_v2_vec") || "null");
+      const savedPad = JSON.parse(localStorage.getItem("hr_face_v2_pad") || "null");
+      const savedEnc = localStorage.getItem("hr_face_v2_enc");
+      const savedUser = localStorage.getItem("hr_face_v2_user");
 
       stopCamera();
 
-      if (!savedVec || !savedPad || !savedEnc || !savedUser || savedEngine !== averagedSample.engine) {
+      if (!savedVec || !savedPad || !savedEnc || !savedUser || savedVec.length !== 128) {
         statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "⚠️ Stored face profile mismatch. Unlock with token below to re-enroll.";
+        statusMsg.textContent = "⚠️ No 128-D face profile found. Unlock with your GitHub token below to enroll.";
         return;
       }
 
-      const sim = cosineSimilarity(averagedSample.vec, savedVec);
-      const threshold = savedEngine === "3d" ? 0.87 : 0.89;
+      const dist = euclideanDist(avgDescriptor, savedVec);
+      const sim = cosineSim(avgDescriptor, savedVec);
 
-      if (sim >= threshold) {
+      // Strict dual-gate: Euclidean distance <= 0.42 AND cosine similarity >= 0.91
+      if (dist <= 0.42 && sim >= 0.91) {
+        failedAttempts = 0;
         statusMsg.style.color = "#2ec866";
-        statusMsg.textContent = `✅ Face verified (${Math.round(sim * 100)}% match). Unlocking...`;
+        statusMsg.textContent = `✅ Identity confirmed (dist ${dist.toFixed(2)}). Unlocking...`;
         const token = xorDecrypt(savedEnc, savedPad);
         await fetchVault(savedUser, token);
       } else {
+        failedAttempts++;
         statusMsg.style.color = "#f87171";
-        statusMsg.textContent = `❌ Face did not match (${Math.round(sim * 100)}%). Retry scan or enter token below.`;
+        if (failedAttempts >= 2) {
+          startFaceScanBtn.disabled = true;
+          statusMsg.textContent = `🚫 Unauthorized face rejected (dist ${dist.toFixed(2)} > 0.42). Face scan locked — use GitHub token below.`;
+        } else {
+          statusMsg.textContent = `❌ Face rejected (dist ${dist.toFixed(2)} > 0.42). 1 scan attempt remaining or use token below.`;
+        }
       }
     }
 
-    async function startAutoScanner(mode) {
+    async function startBiometricScan(mode) {
+      if (mode === "verify" && failedAttempts >= 2) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "🚫 Face scan locked after failed attempts. Unlock with your GitHub token below.";
+        return;
+      }
+
       camMode = mode;
-      latestSingleVec = null;
       statusMsg.style.color = "#94a3b8";
-      statusMsg.textContent = "📷 Initializing camera & biometric engine...";
+      statusMsg.textContent = "⏳ Loading 128-D neural face recognition model & camera...";
 
       try {
-        const [stream, landmarker] = await Promise.all([
+        const [stream, modelsLoaded] = await Promise.all([
           navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 360 } }),
-          getFaceLandmarker()
+          loadFaceRecognitionModels()
         ]);
+
+        if (!modelsLoaded) {
+          stream.getTracks().forEach(t => t.stop());
+          statusMsg.style.color = "#f87171";
+          statusMsg.textContent = "⚠️ Neural face model failed to load (offline/blocked). Use GitHub token below.";
+          return;
+        }
 
         activeStream = stream;
         videoEl.srcObject = stream;
@@ -414,75 +326,93 @@
         camBox.classList.add("active");
         scanLoopActive = true;
 
-        const targetSamples = 5;
-        const collected = [];
-        let activeEngine = landmarker ? "3d" : "edge";
+        const targetFrames = 4;
+        const descriptors = [];
+        const nosePositions = [];
         const startTime = Date.now();
+        const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.7 });
 
         statusMsg.textContent = mode === "enroll"
-          ? "Hold steady inside the oval — auto-capturing 5 sharp frames..."
-          : "Look at the camera — auto-scanning...";
+          ? "Look straight at the camera inside the oval (capturing 4 neural frames)..."
+          : "Look straight at the camera — verifying 128-D face embedding...";
 
-        const tick = async () => {
+        const scanFrame = async () => {
           if (!scanLoopActive) return;
 
-          // 12-second safety timeout so camera never stays stuck on
-          if (Date.now() - startTime > 12000) {
+          if (Date.now() - startTime > 15000) {
             stopCamera();
             statusMsg.style.color = "#f87171";
-            statusMsg.textContent = "⏱️ Scan timed out. Retry in better lighting or enter token below.";
+            statusMsg.textContent = "⏱️ Scan timed out. Ensure good front lighting or use GitHub token below.";
             return;
           }
 
           if (videoEl.readyState >= 2) {
-            let sample = null;
-            if (landmarker) {
-              const res = landmarker.detectForVideo(videoEl, performance.now());
-              if (res?.faceLandmarks?.length) {
-                sample = compute3DLandmarkVector(res.faceLandmarks[0]);
-              }
-            } else {
-              sample = await computeFallbackEdgeVector(videoEl);
-            }
+            const det = await faceapi
+              .detectSingleFace(videoEl, detectorOpts)
+              .withFaceLandmarks()
+              .withFaceDescriptor();
 
-            if (sample) {
-              activeEngine = sample.engine;
-              latestSingleVec = sample;
-              collected.push(sample.vec);
-              faceRing.classList.add("locked");
-              scanBarFill.style.width = `${Math.min(100, (collected.length / targetSamples) * 100)}%`;
+            if (det && det.detection.box.width >= 105) {
+              const pts = det.landmarks.positions;
+              const leftEye = pts[36];
+              const rightEye = pts[45];
+              const noseTip = pts[30];
+              const eyeSpan = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y) || 1;
+              const noseRatio = (noseTip.x - leftEye.x) / eyeSpan;
 
-              if (collected.length >= targetSamples) {
-                const avgVec = averageNormalizedVectors(collected);
-                await completeFaceScan({ engine: activeEngine, vec: avgVec });
-                return;
+              // Require frontal face orientation (reject angled side views)
+              if (noseRatio >= 0.36 && noseRatio <= 0.64) {
+                const desc = Array.from(det.descriptor);
+
+                // Ensure all 4 frames come from the same face during capture
+                const consistent = descriptors.length === 0 || euclideanDist(desc, descriptors[0]) < 0.35;
+                if (consistent) {
+                  descriptors.push(desc);
+                  nosePositions.push({ x: noseTip.x / eyeSpan, y: noseTip.y / eyeSpan });
+                  faceRing.classList.add("locked");
+                  scanBarFill.style.width = `${Math.min(100, (descriptors.length / targetFrames) * 100)}%`;
+
+                  if (descriptors.length >= targetFrames) {
+                    // Liveness micro-motion check (rejects frozen/static image spoofs)
+                    let maxShift = 0;
+                    for (let i = 1; i < nosePositions.length; i++) {
+                      const shift = Math.hypot(
+                        nosePositions[i].x - nosePositions[0].x,
+                        nosePositions[i].y - nosePositions[0].y
+                      );
+                      if (shift > maxShift) maxShift = shift;
+                    }
+                    if (maxShift < 0.0025) {
+                      descriptors.shift();
+                      nosePositions.shift();
+                      statusMsg.textContent = "Move your head slightly to confirm live presence...";
+                    } else {
+                      const avg = averageDescriptors(descriptors);
+                      await handleScanComplete(avg);
+                      return;
+                    }
+                  }
+                }
+              } else {
+                faceRing.classList.remove("locked");
               }
             } else {
               faceRing.classList.remove("locked");
             }
           }
 
-          setTimeout(tick, 110);
+          setTimeout(scanFrame, 140);
         };
 
-        tick();
+        scanFrame();
       } catch (err) {
         stopCamera();
         statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "⚠️ Camera unavailable or blocked. Use your GitHub token below.";
+        statusMsg.textContent = "⚠️ Camera blocked or unavailable. Enter your GitHub token below.";
       }
     }
 
-    document.getElementById("startFaceScanBtn").onclick = () => startAutoScanner("verify");
-
-    document.getElementById("manualSnapBtn").onclick = async () => {
-      if (!latestSingleVec) {
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "❌ Center your face inside the green oval first.";
-        return;
-      }
-      await completeFaceScan(latestSingleVec);
-    };
+    startFaceScanBtn.onclick = () => startBiometricScan("verify");
 
     async function fetchVault(user, token) {
       statusMsg.style.color = "#94a3b8";
@@ -504,6 +434,7 @@
           return;
         }
 
+        failedAttempts = 0;
         const html = await res.text();
         sessionStorage.setItem("hr_vault_user", user);
         sessionStorage.setItem("hr_vault_token", token);
@@ -531,7 +462,7 @@
       if (wantEnroll) {
         pendingUser = user;
         pendingToken = token;
-        await startAutoScanner("enroll");
+        await startBiometricScan("enroll");
       } else {
         await fetchVault(user, token);
       }
