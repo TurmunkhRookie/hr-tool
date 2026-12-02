@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HackerRank Practice Search & Focus Timer</title>
+  <title>Competitive Programming Big-O & Constraint Guide</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 20px; background: #0e141e; color: #e2e8f0; }
-    .card { max-width: 460px; margin: 40px auto; background: #161f2c; border: 1px solid #2d3748; border-radius: 12px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .card { max-width: 500px; margin: 30px auto; background: #161f2c; border: 1px solid #2d3748; border-radius: 12px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     h2 { margin: 0; font-size: 16px; color: #2ec866; }
     .row { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -16,22 +16,40 @@
     button { background: #2ec866; color: #0e141e; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     button:hover { background: #25a854; }
     button.sec { background: #334155; color: #f8fafc; }
-    button.ghost { background: transparent; border: 1px solid #334155; color: #94a3b8; font-size: 11px; padding: 4px 8px; }
-    .timer-box { background: #0e141e; border: 1px solid #2d3748; border-radius: 8px; padding: 12px; text-align: center; margin-top: 12px; }
-    .time-display { font-size: 28px; font-weight: 800; color: #f8fafc; letter-spacing: 1px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+    button.sec:hover { background: #475569; }
+    button.cam { background: #2563eb; color: #fff; width: 100%; }
+    button.cam:hover { background: #1d4ed8; }
+    button.ghost { background: transparent; border: none; color: #64748b; font-size: 11px; font-weight: 500; padding: 2px 4px; cursor: default; }
+    button.ghost:hover { background: transparent; color: #64748b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { border: 1px solid #2d3748; padding: 7px 9px; text-align: left; }
+    th { background: #0e141e; color: #2ec866; }
+    tr:nth-child(even) { background: #121a26; }
     .unlock-box { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #2d3748; flex-direction: column; gap: 8px; }
     .unlock-box.open { display: flex; }
+
+    /* Webcam Scanner UI (0 RAM/CPU until opened) */
+    .cam-box { display: none; flex-direction: column; align-items: center; gap: 8px; background: #090d14; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+    .cam-box.active { display: flex; }
+    .video-wrap { position: relative; width: 100%; max-height: 220px; border-radius: 6px; overflow: hidden; background: #000; }
+    video { width: 100%; height: 220px; display: block; transform: scaleX(-1); object-fit: cover; }
+    .face-ring { position: absolute; top: 50%; left: 50%; width: 130px; height: 165px; transform: translate(-50%, -50%); border: 2px dashed rgba(46, 200, 102, 0.75); border-radius: 50%; pointer-events: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .face-ring.locked { border-style: solid; border-color: #2ec866; box-shadow: 0 0 18px rgba(46, 200, 102, 0.45); }
+    .scan-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .scan-bar-fill { height: 100%; width: 0%; background: #2ec866; transition: width 0.15s ease; }
+
+    .divider { text-align: center; font-size: 11px; color: #64748b; margin: 2px 0; }
     #statusMsg { font-size: 12px; color: #f87171; min-height: 16px; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <h2>🎯 HR Practice Finder</h2>
-      <button class="ghost" id="toggleOwnerBtn">🔑 Owner</button>
+      <h2>📊 Big-O Constraint Reference</h2>
+      <button class="ghost" id="toggleOwnerBtn">v1.2</button>
     </div>
 
-    <!-- Public Tool: Anyone opening your link gets this basic tool -->
+    <!-- Public Decoy Tool: Quick Problem Search + Big-O Cheat Sheet -->
     <div class="row">
       <select id="pubDomain" style="max-width: 145px;">
         <option value="algorithms">Algorithms</option>
@@ -40,31 +58,65 @@
         <option value="cpp">C++</option>
         <option value="python">Python</option>
       </select>
-      <input type="text" id="pubQuery" placeholder="Search practice problems..." />
+      <input type="text" id="pubQuery" placeholder="Search HackerRank topic..." />
       <button id="pubSearchBtn">Go</button>
     </div>
 
-    <div class="timer-box">
-      <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">CONTEST PRACTICE TIMER</div>
-      <div class="time-display" id="timerDisplay">45:00</div>
-      <div class="row" style="justify-content: center; margin-bottom: 0;">
-        <button id="timerStartBtn">▶ Start</button>
-        <button class="sec" id="timerResetBtn">↻ Reset</button>
-      </div>
-    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Max Input (N)</th>
+          <th>Target Big-O</th>
+          <th>Typical Algorithm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>N ≤ 20</td><td>O(2ⁿ) or O(N!)</td><td>Backtracking / Bitmask DP</td></tr>
+        <tr><td>N ≤ 500</td><td>O(N³)</td><td>Floyd-Warshall / Interval DP</td></tr>
+        <tr><td>N ≤ 5,000</td><td>O(N²)</td><td>2D DP / Nested Loops</td></tr>
+        <tr><td>N ≤ 2 × 10⁵</td><td>O(N log N)</td><td>Sorting / Dijkstra / Segment Tree</td></tr>
+        <tr><td>N ≤ 10⁷</td><td>O(N)</td><td>Two Pointers / Prefix Sums</td></tr>
+        <tr><td>N ≤ 10¹⁸</td><td>O(log N) or O(1)</td><td>Binary Search / Math Formula</td></tr>
+      </tbody>
+    </table>
 
-    <!-- Private Workspace Unlock Form -->
+    <!-- Hidden Private Workspace Unlock Drawer -->
     <div class="unlock-box" id="unlockBox">
-      <div style="font-size: 11px; color: #94a3b8;">Sign in with your GitHub username & token to load your private vault:</div>
-      <input type="text" id="ghUser" placeholder="GitHub Username (e.g., turmunkh3um6)" />
-      <input type="password" id="ghToken" placeholder="GitHub Access Token (github_pat_... or ghp_...)" />
+      <!-- Option 1: Fast Auto-Scanning Webcam Unlock -->
+      <div id="faceUnlockSection" style="display:none;">
+        <button class="cam" id="startFaceScanBtn">📷 Face Scan Unlock</button>
+      </div>
+
+      <!-- Live Camera Scanner (stays off until clicked) -->
+      <div class="cam-box" id="camBox">
+        <div class="video-wrap">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <div class="face-ring" id="faceRing"></div>
+        </div>
+        <div class="scan-bar-bg"><div class="scan-bar-fill" id="scanBarFill"></div></div>
+        <div class="row" style="width:100%; margin:0;">
+          <button id="manualSnapBtn" style="flex:1;">⚡ Snap Now</button>
+          <button class="sec" id="cancelCamBtn">Cancel</button>
+        </div>
+      </div>
+
+      <div class="divider" id="fallbackDivider" style="display:none;">— or use GitHub token fallback —</div>
+
+      <!-- Option 2: GitHub Token Fallback (always available) -->
+      <div style="font-size: 11px; color: #94a3b8;">Sign in with GitHub username & token:</div>
+      <input type="text" id="ghUser" placeholder="GitHub Username (TurmunkhRookie)" />
+      <input type="password" id="ghToken" placeholder="GitHub Access Token (github_pat_...)" />
+      <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:#94a3b8; cursor:pointer;">
+        <input type="checkbox" id="enrollFaceCheck" style="width:auto;" checked />
+        Enroll / update face scan after token unlock
+      </label>
       <button id="unlockBtn">Unlock Private Workspace</button>
       <div id="statusMsg"></div>
     </div>
   </div>
 
   <script>
-    // Public Problem Search
+    // Public search action
     document.getElementById("pubSearchBtn").onclick = () => {
       const domain = document.getElementById("pubDomain").value;
       const q = document.getElementById("pubQuery").value.trim();
@@ -74,55 +126,365 @@
       window.open(url, "_blank");
     };
 
-    // Public Focus Timer
-    let seconds = 45 * 60;
-    let interval = null;
-    const timerDisplay = document.getElementById("timerDisplay");
-    const timerStartBtn = document.getElementById("timerStartBtn");
-
-    function renderTimer() {
-      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
-      const s = String(seconds % 60).padStart(2, "0");
-      timerDisplay.textContent = `${m}:${s}`;
-    }
-
-    timerStartBtn.onclick = () => {
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-        timerStartBtn.textContent = "▶ Start";
-        return;
-      }
-      timerStartBtn.textContent = "⏸ Pause";
-      interval = setInterval(() => {
-        if (seconds > 0) {
-          seconds--;
-          renderTimer();
-        } else {
-          clearInterval(interval);
-          interval = null;
-          timerStartBtn.textContent = "▶ Start";
-        }
-      }, 1000);
-    };
-
-    document.getElementById("timerResetBtn").onclick = () => {
-      clearInterval(interval);
-      interval = null;
-      seconds = 45 * 60;
-      timerStartBtn.textContent = "▶ Start";
-      renderTimer();
-    };
-
-    // Owner Unlock Logic
     const unlockBox = document.getElementById("unlockBox");
     const statusMsg = document.getElementById("statusMsg");
+    const camBox = document.getElementById("camBox");
+    const videoEl = document.getElementById("webcamVideo");
+    const faceRing = document.getElementById("faceRing");
+    const scanBarFill = document.getElementById("scanBarFill");
+    const faceUnlockSection = document.getElementById("faceUnlockSection");
+    const fallbackDivider = document.getElementById("fallbackDivider");
+
+    let activeStream = null;
+    let scanLoopActive = false;
+    let camMode = "verify"; // "verify" | "enroll"
+    let pendingUser = "";
+    let pendingToken = "";
+    let landmarkerPromise = null;
+    let latestSingleVec = null;
+
+    function refreshFaceUI() {
+      const enrolled = Boolean(
+        localStorage.getItem("hr_face_vec") &&
+        localStorage.getItem("hr_face_enc") &&
+        localStorage.getItem("hr_face_pad")
+      );
+      faceUnlockSection.style.display = enrolled ? "block" : "none";
+      fallbackDivider.style.display = enrolled ? "block" : "none";
+    }
+    refreshFaceUI();
+
+    function stopCamera() {
+      scanLoopActive = false;
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      videoEl.srcObject = null;
+      camBox.classList.remove("active");
+      faceRing.classList.remove("locked");
+      scanBarFill.style.width = "0%";
+    }
 
     document.getElementById("toggleOwnerBtn").onclick = () => {
       unlockBox.classList.toggle("open");
+      if (!unlockBox.classList.contains("open")) stopCamera();
     };
 
-    async function loadPrivateVault(user, token) {
+    document.getElementById("cancelCamBtn").onclick = () => {
+      stopCamera();
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "Camera stopped. Enter your GitHub token below.";
+    };
+
+    // Lazy-load 3D MediaPipe FaceLandmarker ONLY when camera opens (with 4s timeout fallback)
+    function getFaceLandmarker() {
+      if (landmarkerPromise) return landmarkerPromise;
+      landmarkerPromise = (async () => {
+        try {
+          const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000));
+          const loader = (async () => {
+            const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+            const fileset = await vision.FilesetResolver.forVisionTasks(
+              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+            );
+            return await vision.FaceLandmarker.createFromOptions(fileset, {
+              baseOptions: {
+                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                delegate: "GPU"
+              },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              minFaceDetectionConfidence: 0.65,
+              minFacePresenceConfidence: 0.65
+            });
+          })();
+          return await Promise.race([loader, timeout]);
+        } catch (e) {
+          return null; // Gracefully use built-in edge/geometry engine if offline or firewalled
+        }
+      })();
+      return landmarkerPromise;
+    }
+
+    // 3D Euclidean distance between two landmarks
+    function d3(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.7);
+    }
+
+    // Extract 24 scale- & lighting-invariant 3D craniofacial ratios centered against average face
+    function compute3DLandmarkVector(lm) {
+      const iod = d3(lm[33], lm[263]); // Outer eye corner span
+      if (iod < 0.06) return null; // Face too far away
+
+      // Reject extreme head yaw/tilt so measurements stay accurate
+      const noseCenter = (lm[1].x - (lm[33].x + lm[263].x) * 0.5) / iod;
+      if (Math.abs(noseCenter) > 0.22) return null;
+
+      const rawRatios = [
+        d3(lm[133], lm[362]) / iod,                                      // Inner eye gap
+        d3(lm[33], lm[133]) / iod,                                       // Left eye width
+        d3(lm[263], lm[362]) / iod,                                      // Right eye width
+        d3(lm[168], lm[1]) / iod,                                        // Nose bridge length
+        d3(lm[168], lm[2]) / iod,                                        // Nose height
+        d3(lm[98], lm[327]) / iod,                                       // Nostril width
+        Math.abs(lm[1].z - (lm[33].z + lm[263].z) * 0.5) / iod,          // Nose tip z-protrusion
+        d3(lm[61], lm[291]) / iod,                                       // Mouth width
+        d3(lm[2], lm[13]) / iod,                                         // Philtrum length
+        d3(lm[14], lm[152]) / iod,                                       // Chin height
+        d3(lm[2], lm[152]) / iod,                                        // Lower face height
+        d3(lm[10], lm[168]) / iod,                                       // Forehead-to-bridge
+        d3(lm[10], lm[152]) / iod,                                       // Total face height
+        d3(lm[234], lm[454]) / iod,                                      // Cheekbone width
+        d3(lm[172], lm[397]) / iod,                                      // Jaw width
+        d3(lm[172], lm[397]) / (d3(lm[234], lm[454]) || 1),              // Jaw-to-cheek taper
+        d3(lm[234], lm[454]) / (d3(lm[10], lm[152]) || 1),               // Width-to-height index
+        (d3(lm[105], lm[159]) + d3(lm[334], lm[386])) / (2 * iod),       // Brow-to-eye height
+        d3(lm[70], lm[300]) / iod,                                       // Outer brow span
+        d3(lm[107], lm[336]) / iod,                                      // Inner brow spacing
+        (d3(lm[33], lm[61]) + d3(lm[263], lm[291])) / (2 * iod),         // Eye-to-mouth diagonal
+        (d3(lm[1], lm[172]) + d3(lm[1], lm[397])) / (2 * iod),           // Nose-to-jaw angle
+        (Math.abs(lm[234].z - lm[1].z) + Math.abs(lm[454].z - lm[1].z)) / (2 * iod), // Cheek depth
+        Math.abs(lm[152].z - lm[2].z) / iod                              // Chin z-projection
+      ];
+
+      // Canonical neutral-face baseline so cosine similarity separates individuals sharply
+      const baseline = [
+        0.36, 0.32, 0.32, 0.52, 0.58, 0.40, 0.28, 0.54,
+        0.18, 0.34, 0.62, 0.65, 1.82, 1.48, 1.18, 0.80,
+        0.81, 0.16, 1.12, 0.26, 0.78, 0.95, 0.65, 0.12
+      ];
+
+      const diff = rawRatios.map((v, i) => v - baseline[i]);
+      const mag = Math.hypot(...diff) || 1;
+      return { engine: "3d", vec: diff.map(v => v / mag) };
+    }
+
+    // Fallback engine: Sobel gradient + centered facial grid (lighting-invariant)
+    async function computeFallbackEdgeVector(video) {
+      const size = 32;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      let sx = video.videoWidth * 0.28;
+      let sy = video.videoHeight * 0.16;
+      let sw = video.videoWidth * 0.44;
+      let sh = video.videoHeight * 0.68;
+
+      if ("FaceDetector" in window) {
+        try {
+          const det = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+          const faces = await det.detect(video);
+          if (!faces.length) return null;
+          const b = faces[0].boundingBox;
+          sx = b.x; sy = b.y; sw = b.width; sh = b.height;
+        } catch (e) {}
+      }
+
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, size, size);
+      const rgba = ctx.getImageData(0, 0, size, size).data;
+      const gray = new Float32Array(size * size);
+      for (let i = 0; i < size * size; i++) {
+        gray[i] = 0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2];
+      }
+
+      // Laplacian sharpness check (rejects blurry motion frames)
+      let lapVar = 0;
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          const idx = y * size + x;
+          const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - size] - gray[idx + size];
+          lapVar += lap * lap;
+        }
+      }
+      if (lapVar / (size * size) < 45) return null;
+
+      // Downsample Sobel edge magnitudes into 8x8 horizontal + 8x8 vertical gradients (128-D)
+      const feat = [];
+      for (let gy = 0; gy < 8; gy++) {
+        for (let gx = 0; gx < 8; gx++) {
+          let gxSum = 0, gySum = 0;
+          for (let py = gy * 4; py < (gy + 1) * 4; py++) {
+            for (let px = gx * 4; px < (gx + 1) * 4; px++) {
+              const x0 = Math.max(0, px - 1), x1 = Math.min(size - 1, px + 1);
+              const y0 = Math.max(0, py - 1), y1 = Math.min(size - 1, py + 1);
+              gxSum += Math.abs(gray[py * size + x1] - gray[py * size + x0]);
+              gySum += Math.abs(gray[y1 * size + px] - gray[y0 * size + px]);
+            }
+          }
+          feat.push(gxSum / 16, gySum / 16);
+        }
+      }
+      const mean = feat.reduce((a, b) => a + b, 0) / feat.length;
+      const norm = feat.map(v => v - mean);
+      const mag = Math.hypot(...norm) || 1;
+      return { engine: "edge", vec: norm.map(v => v / mag) };
+    }
+
+    function averageNormalizedVectors(samples) {
+      const len = samples[0].length;
+      const avg = new Array(len).fill(0);
+      for (const s of samples) {
+        for (let i = 0; i < len; i++) avg[i] += s[i];
+      }
+      const mag = Math.hypot(...avg) || 1;
+      return avg.map(v => v / mag);
+    }
+
+    function cosineSimilarity(a, b) {
+      if (!a || !b || a.length !== b.length) return -1;
+      let dot = 0;
+      for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
+      return dot;
+    }
+
+    function xorEncrypt(text, keyArr) {
+      const bytes = new TextEncoder().encode(text);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyArr[i % keyArr.length];
+      return btoa(String.fromCharCode(...out));
+    }
+
+    function xorDecrypt(b64, keyArr) {
+      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw[i] ^ keyArr[i % keyArr.length];
+      return new TextDecoder().decode(out);
+    }
+
+    async function completeFaceScan(averagedSample) {
+      if (camMode === "enroll") {
+        const pad = crypto.getRandomValues(new Uint8Array(32));
+        localStorage.setItem("hr_face_user", pendingUser);
+        localStorage.setItem("hr_face_engine", averagedSample.engine);
+        localStorage.setItem("hr_face_vec", JSON.stringify(averagedSample.vec));
+        localStorage.setItem("hr_face_pad", JSON.stringify(Array.from(pad)));
+        localStorage.setItem("hr_face_enc", xorEncrypt(pendingToken, pad));
+        stopCamera();
+        refreshFaceUI();
+        await fetchVault(pendingUser, pendingToken);
+        return;
+      }
+
+      const savedEngine = localStorage.getItem("hr_face_engine") || "3d";
+      const savedVec = JSON.parse(localStorage.getItem("hr_face_vec") || "null");
+      const savedPad = JSON.parse(localStorage.getItem("hr_face_pad") || "null");
+      const savedEnc = localStorage.getItem("hr_face_enc");
+      const savedUser = localStorage.getItem("hr_face_user");
+
+      stopCamera();
+
+      if (!savedVec || !savedPad || !savedEnc || !savedUser || savedEngine !== averagedSample.engine) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "⚠️ Stored face profile mismatch. Unlock with token below to re-enroll.";
+        return;
+      }
+
+      const sim = cosineSimilarity(averagedSample.vec, savedVec);
+      const threshold = savedEngine === "3d" ? 0.87 : 0.89;
+
+      if (sim >= threshold) {
+        statusMsg.style.color = "#2ec866";
+        statusMsg.textContent = `✅ Face verified (${Math.round(sim * 100)}% match). Unlocking...`;
+        const token = xorDecrypt(savedEnc, savedPad);
+        await fetchVault(savedUser, token);
+      } else {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = `❌ Face did not match (${Math.round(sim * 100)}%). Retry scan or enter token below.`;
+      }
+    }
+
+    async function startAutoScanner(mode) {
+      camMode = mode;
+      latestSingleVec = null;
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "📷 Initializing camera & biometric engine...";
+
+      try {
+        const [stream, landmarker] = await Promise.all([
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 360 } }),
+          getFaceLandmarker()
+        ]);
+
+        activeStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        camBox.classList.add("active");
+        scanLoopActive = true;
+
+        const targetSamples = 5;
+        const collected = [];
+        let activeEngine = landmarker ? "3d" : "edge";
+        const startTime = Date.now();
+
+        statusMsg.textContent = mode === "enroll"
+          ? "Hold steady inside the oval — auto-capturing 5 sharp frames..."
+          : "Look at the camera — auto-scanning...";
+
+        const tick = async () => {
+          if (!scanLoopActive) return;
+
+          // 12-second safety timeout so camera never stays stuck on
+          if (Date.now() - startTime > 12000) {
+            stopCamera();
+            statusMsg.style.color = "#f87171";
+            statusMsg.textContent = "⏱️ Scan timed out. Retry in better lighting or enter token below.";
+            return;
+          }
+
+          if (videoEl.readyState >= 2) {
+            let sample = null;
+            if (landmarker) {
+              const res = landmarker.detectForVideo(videoEl, performance.now());
+              if (res?.faceLandmarks?.length) {
+                sample = compute3DLandmarkVector(res.faceLandmarks[0]);
+              }
+            } else {
+              sample = await computeFallbackEdgeVector(videoEl);
+            }
+
+            if (sample) {
+              activeEngine = sample.engine;
+              latestSingleVec = sample;
+              collected.push(sample.vec);
+              faceRing.classList.add("locked");
+              scanBarFill.style.width = `${Math.min(100, (collected.length / targetSamples) * 100)}%`;
+
+              if (collected.length >= targetSamples) {
+                const avgVec = averageNormalizedVectors(collected);
+                await completeFaceScan({ engine: activeEngine, vec: avgVec });
+                return;
+              }
+            } else {
+              faceRing.classList.remove("locked");
+            }
+          }
+
+          setTimeout(tick, 110);
+        };
+
+        tick();
+      } catch (err) {
+        stopCamera();
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "⚠️ Camera unavailable or blocked. Use your GitHub token below.";
+      }
+    }
+
+    document.getElementById("startFaceScanBtn").onclick = () => startAutoScanner("verify");
+
+    document.getElementById("manualSnapBtn").onclick = async () => {
+      if (!latestSingleVec) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "❌ Center your face inside the green oval first.";
+        return;
+      }
+      await completeFaceScan(latestSingleVec);
+    };
+
+    async function fetchVault(user, token) {
       statusMsg.style.color = "#94a3b8";
       statusMsg.textContent = "⏳ Authenticating with GitHub...";
 
@@ -155,21 +517,30 @@
       }
     }
 
-    document.getElementById("unlockBtn").onclick = () => {
+    document.getElementById("unlockBtn").onclick = async () => {
       const user = document.getElementById("ghUser").value.trim();
       const token = document.getElementById("ghToken").value.trim();
+      const wantEnroll = document.getElementById("enrollFaceCheck").checked;
+
       if (!user || !token) {
+        statusMsg.style.color = "#f87171";
         statusMsg.textContent = "❌ Enter both your GitHub username and token.";
         return;
       }
-      loadPrivateVault(user, token);
+
+      if (wantEnroll) {
+        pendingUser = user;
+        pendingToken = token;
+        await startAutoScanner("enroll");
+      } else {
+        await fetchVault(user, token);
+      }
     };
 
-    // Auto-restore during the same tab session if refreshed
-    const savedUser = sessionStorage.getItem("hr_vault_user");
-    const savedToken = sessionStorage.getItem("hr_vault_token");
-    if (savedUser && savedToken) {
-      loadPrivateVault(savedUser, savedToken);
+    const sUser = sessionStorage.getItem("hr_vault_user");
+    const sToken = sessionStorage.getItem("hr_vault_token");
+    if (sUser && sToken) {
+      fetchVault(sUser, sToken);
     }
   </script>
 </body>
