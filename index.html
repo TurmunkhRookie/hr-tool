@@ -3,476 +3,626 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Competitive Programming Big-O & Constraint Guide</title>
+  <title>HackerRank — Contests &amp; Algorithm Practice</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 20px; background: #0e141e; color: #e2e8f0; }
-    .card { max-width: 500px; margin: 30px auto; background: #161f2c; border: 1px solid #2d3748; border-radius: 12px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    h2 { margin: 0; font-size: 16px; color: #2ec866; }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
-    input, select { width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 13px; outline: none; }
-    input:focus, select:focus { border-color: #2ec866; }
-    button { background: #2ec866; color: #0e141e; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    body { margin: 0; background: #0e141e; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top HackerRank-Style Navbar */
+    .hr-nav { background: #161f2c; border-bottom: 1px solid #263244; padding: 0 18px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hr-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: #f8fafc; letter-spacing: -0.3px; }
+    .hr-badge { width: 14px; height: 16px; background: #2ec866; border-radius: 2px; display: inline-block; }
+    .hr-nav-links { display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: #94a3b8; }
+    .hr-nav-links span.active { color: #2ec866; border-bottom: 2px solid #2ec866; padding: 15px 2px; }
+    .hr-nav-right { display: flex; align-items: center; gap: 8px; }
+
+    input, select, textarea { background: #0e141e; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 12px; padding: 7px 10px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #2ec866; }
+
+    button { background: #2ec866; color: #0b1019; border: none; border-radius: 6px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     button:hover { background: #25a854; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.sec { background: #334155; color: #f8fafc; }
-    button.sec:hover { background: #475569; }
-    button.cam { background: #2563eb; color: #fff; width: 100%; }
-    button.cam:hover { background: #1d4ed8; }
-    button.ghost { background: transparent; border: none; color: #64748b; font-size: 11px; font-weight: 500; padding: 2px 4px; cursor: default; }
-    button.ghost:hover { background: transparent; color: #64748b; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-    th, td { border: 1px solid #2d3748; padding: 7px 9px; text-align: left; }
-    th { background: #0e141e; color: #2ec866; }
-    tr:nth-child(even) { background: #121a26; }
-    .unlock-box { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #2d3748; flex-direction: column; gap: 8px; }
-    .unlock-box.open { display: flex; }
+    button.sec { background: #263244; color: #e2e8f0; border: 1px solid #36455c; }
+    button.sec:hover { background: #334155; }
+    button.sm { padding: 5px 9px; font-size: 11px; }
 
-    /* Webcam Scanner UI (0 RAM/CPU until opened) */
-    .cam-box { display: none; flex-direction: column; align-items: center; gap: 8px; background: #090d14; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
-    .cam-box.active { display: flex; }
-    .video-wrap { position: relative; width: 100%; height: 220px; border-radius: 6px; overflow: hidden; background: #000; }
-    video { width: 100%; height: 220px; display: block; transform: scaleX(-1); object-fit: cover; }
-    .face-ring { position: absolute; top: 50%; left: 50%; width: 132px; height: 168px; transform: translate(-50%, -50%); border: 2px dashed rgba(46, 200, 102, 0.75); border-radius: 50%; pointer-events: none; transition: border-color 0.2s, box-shadow 0.2s; }
-    .face-ring.locked { border-style: solid; border-color: #2ec866; box-shadow: 0 0 18px rgba(46, 200, 102, 0.45); }
-    .scan-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .scan-bar-fill { height: 100%; width: 0%; background: #2ec866; transition: width 0.15s ease; }
+    /* Contest Header Bar */
+    .contest-bar { background: #121924; border-bottom: 1px solid #263244; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .contest-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-pill { background: #1e293b; border: 1px solid #334155; color: #38bdf8; font-family: monospace; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 5px; }
+    .score-pill { background: rgba(46, 200, 102, 0.12); border: 1px solid rgba(46, 200, 102, 0.35); color: #2ec866; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 5px; }
 
-    .divider { text-align: center; font-size: 11px; color: #64748b; margin: 2px 0; }
-    #statusMsg { font-size: 12px; color: #f87171; min-height: 16px; line-height: 1.4; }
+    /* Split Workspace */
+    .workspace { flex: 1; display: grid; grid-template-columns: 240px 1fr 1.15fr; min-height: calc(100vh - 134px); }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+
+    .sidebar { background: #111824; border-right: 1px solid #263244; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 2px; }
+    .prob-card { background: #161f2c; border: 1px solid #263244; border-radius: 7px; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .prob-card:hover { border-color: #475569; }
+    .prob-card.active { border-color: #2ec866; background: #192536; }
+    .prob-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .diff-easy { color: #2ec866; font-size: 11px; }
+    .diff-med { color: #f59e0b; font-size: 11px; }
+    .diff-hard { color: #ef4444; font-size: 11px; }
+
+    /* Problem Description Pane */
+    .problem-pane { background: #0e141e; border-right: 1px solid #263244; padding: 18px 20px; overflow-y: auto; line-height: 1.6; font-size: 13px; }
+    .problem-pane h2 { margin: 0 0 6px; font-size: 19px; color: #f8fafc; }
+    .tag-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; font-size: 11px; color: #94a3b8; }
+    .sample-box { background: #161f2c; border: 1px solid #263244; border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; color: #cbd5e1; }
+
+    /* Code Editor & Console Pane */
+    .editor-pane { display: flex; flex-direction: column; background: #0b1019; }
+    .editor-toolbar { background: #161f2c; border-bottom: 1px solid #263244; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .editor-wrap { flex: 1; display: flex; position: relative; min-height: 260px; }
+    .line-nums { width: 40px; background: #0e141e; border-right: 1px solid #1e293b; color: #64748b; font-family: monospace; font-size: 13px; line-height: 1.55; padding: 12px 6px; text-align: right; user-select: none; overflow: hidden; }
+    #codeEditor { flex: 1; background: #0b1019; color: #f8fafc; border: none; border-radius: 0; font-family: "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.55; padding: 12px; resize: none; tab-size: 2; }
+
+    .editor-actions { background: #161f2c; border-top: 1px solid #263244; border-bottom: 1px solid #263244; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .console-box { height: 175px; background: #090d14; padding: 12px; overflow-y: auto; font-family: monospace; font-size: 12px; }
+    .test-pill { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
+    .test-pass { background: rgba(46, 200, 102, 0.16); color: #2ec866; border: 1px solid rgba(46, 200, 102, 0.4); }
+    .test-fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Custom Contest Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #161f2c; border: 1px solid #334155; border-radius: 10px; max-width: 560px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin: 0; font-size: 16px; color: #2ec866; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
+
+    .hr-footer { background: #111824; border-top: 1px solid #263244; padding: 7px 18px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <h2>📊 Big-O Constraint Reference</h2>
-      <button class="ghost" id="toggleOwnerBtn">v1.2</button>
-    </div>
-
-    <!-- Public Decoy Tool -->
-    <div class="row">
-      <select id="pubDomain" style="max-width: 145px;">
-        <option value="algorithms">Algorithms</option>
-        <option value="data-structures">Data Structures</option>
-        <option value="mathematics">Mathematics</option>
-        <option value="cpp">C++</option>
-        <option value="python">Python</option>
-      </select>
-      <input type="text" id="pubQuery" placeholder="Search HackerRank topic..." />
-      <button id="pubSearchBtn">Go</button>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Max Input (N)</th>
-          <th>Target Big-O</th>
-          <th>Typical Algorithm</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>N ≤ 20</td><td>O(2ⁿ) or O(N!)</td><td>Backtracking / Bitmask DP</td></tr>
-        <tr><td>N ≤ 500</td><td>O(N³)</td><td>Floyd-Warshall / Interval DP</td></tr>
-        <tr><td>N ≤ 5,000</td><td>O(N²)</td><td>2D DP / Nested Loops</td></tr>
-        <tr><td>N ≤ 2 × 10⁵</td><td>O(N log N)</td><td>Sorting / Dijkstra / Segment Tree</td></tr>
-        <tr><td>N ≤ 10⁷</td><td>O(N)</td><td>Two Pointers / Prefix Sums</td></tr>
-        <tr><td>N ≤ 10¹⁸</td><td>O(log N) or O(1)</td><td>Binary Search / Math Formula</td></tr>
-      </tbody>
-    </table>
-
-    <!-- Hidden Private Workspace Unlock Drawer -->
-    <div class="unlock-box" id="unlockBox">
-      <div id="faceUnlockSection" style="display:none;">
-        <button class="cam" id="startFaceScanBtn">📷 128-D Biometric Face Unlock</button>
-      </div>
-
-      <div class="cam-box" id="camBox">
-        <div class="video-wrap">
-          <video id="webcamVideo" autoplay playsinline muted></video>
-          <div class="face-ring" id="faceRing"></div>
-        </div>
-        <div class="scan-bar-bg"><div class="scan-bar-fill" id="scanBarFill"></div></div>
-        <div class="row" style="width:100%; margin:0;">
-          <button class="sec" id="cancelCamBtn" style="width:100%;">Cancel Scan</button>
+  <div id="decoyApp" style="display:flex; flex-direction:column; min-height:100vh;">
+    <!-- Navbar -->
+    <div class="hr-nav">
+      <div style="display:flex; align-items:center; gap:20px;">
+        <div class="hr-logo"><span class="hr-badge"></span> HackerRank</div>
+        <div class="hr-nav-links">
+          <span>Prepare</span>
+          <span>Certify</span>
+          <span class="active">Compete</span>
         </div>
       </div>
+      <div class="hr-nav-right">
+        <input type="text" id="accessSearchInput" placeholder="Search challenges or contest code..." style="width:225px;" />
+        <button class="sec sm" id="btnOpenModal">+ Create Contest</button>
+      </div>
+    </div>
 
-      <div class="divider" id="fallbackDivider" style="display:none;">— or use GitHub token fallback —</div>
+    <!-- Contest Control Bar -->
+    <div class="contest-bar">
+      <div class="contest-meta">
+        <span style="font-size:12px; font-weight:700; color:#94a3b8;">Active Contest:</span>
+        <select id="contestSelect" style="width:auto; font-weight:700;"></select>
+        <span class="timer-pill" id="contestTimer">⏱ 01:29:59</span>
+      </div>
+      <div class="contest-meta">
+        <span class="score-pill" id="contestScore">Score: 0 pts</span>
+        <span style="font-size:11px; color:#94a3b8;">Sandbox: WebWorker JS (ES2026)</span>
+      </div>
+    </div>
 
-      <div style="font-size: 11px; color: #94a3b8;">Sign in with GitHub username & token:</div>
-      <input type="text" id="ghUser" placeholder="GitHub Username (TurmunkhRookie)" />
-      <input type="password" id="ghToken" placeholder="GitHub Access Token (github_pat_...)" />
-      <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:#94a3b8; cursor:pointer;">
-        <input type="checkbox" id="enrollFaceCheck" style="width:auto;" checked />
-        Enroll / re-calibrate 128-D face profile after token unlock
-      </label>
-      <button id="unlockBtn">Unlock Private Workspace</button>
-      <div id="statusMsg"></div>
+    <!-- Main 3-Column Contest IDE -->
+    <div class="workspace">
+      <!-- Challenge List -->
+      <div class="sidebar">
+        <div class="sidebar-title">Contest Challenges</div>
+        <div id="problemList" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </div>
+
+      <!-- Problem Statement -->
+      <div class="problem-pane" id="problemPane"></div>
+
+      <!-- Editor & Judge Output -->
+      <div class="editor-pane">
+        <div class="editor-toolbar">
+          <div style="font-size:12px; font-weight:700; color:#cbd5e1;">solution.js <span style="color:#64748b; font-weight:500;">(Node / V8 Sandbox)</span></div>
+          <button class="sec sm" id="btnResetCode">↻ Reset Starter Code</button>
+        </div>
+        <div class="editor-wrap">
+          <div class="line-nums" id="lineNums">1</div>
+          <textarea id="codeEditor" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-actions">
+          <span style="font-size:11px; color:#94a3b8;" id="judgeStatus">Ready to compile &amp; run</span>
+          <div style="display:flex; gap:8px;">
+            <button class="sec" id="btnRunSample">▶ Run Sample Tests</button>
+            <button id="btnSubmitCode">✓ Submit Solution</button>
+          </div>
+        </div>
+        <div class="console-box" id="consoleOutput">
+          <div style="color:#64748b;">Click "Run Sample Tests" to verify example inputs, or "Submit Solution" to grade all hidden test cases.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr-footer">
+      <span>HackerRank Competitive Programming Environment • All test cases executed in isolated worker threads</span>
+      <span id="secretBuildTag" style="cursor:pointer;">Build v1.2</span>
+    </div>
+  </div>
+
+  <!-- Custom Contest Builder Modal -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal">
+      <h3>Create Custom Contest &amp; Challenge</h3>
+      <div class="grid-2">
+        <div>
+          <label>Contest Title</label>
+          <input type="text" id="cContestTitle" placeholder="e.g. Algorithms Midterm Sprint" />
+        </div>
+        <div>
+          <label>Duration (Minutes)</label>
+          <input type="number" id="cDuration" value="60" min="5" max="300" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Challenge Title</label>
+          <input type="text" id="cProbTitle" placeholder="e.g. Subarray Sum Equals K" />
+        </div>
+        <div>
+          <label>Difficulty &amp; Points</label>
+          <select id="cDiff">
+            <option value="Easy|25">Easy (25 pts)</option>
+            <option value="Medium|50" selected>Medium (50 pts)</option>
+            <option value="Hard|100">Hard (100 pts)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>Problem Statement &amp; Constraints</label>
+        <textarea id="cDesc" rows="3" placeholder="Describe the input parameters, expected return value, and constraints..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Function Name</label>
+          <input type="text" id="cFnName" placeholder="e.g. solve" value="solve" />
+        </div>
+        <div>
+          <label>Starter Code</label>
+          <input type="text" id="cStarter" value="function solve(arr, k) {\n  // Write your code here\n}" />
+        </div>
+      </div>
+      <div>
+        <label>Test Cases (one per line: <code>[arg1, arg2] -&gt; expected</code>)</label>
+        <textarea id="cTests" rows="4" placeholder='[[1, 1, 1], 2] -> 2&#10;[[1, 2, 3], 3] -> 2&#10;[[3, 4, 7, 2, -3, 1, 4, 2], 7] -> 4'></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button class="sec" id="btnCloseModal">Cancel</button>
+        <button id="btnSaveContest">Save &amp; Launch Contest</button>
+      </div>
     </div>
   </div>
 
   <script>
-    document.getElementById("pubSearchBtn").onclick = () => {
-      const domain = document.getElementById("pubDomain").value;
-      const q = document.getElementById("pubQuery").value.trim();
-      const url = q
-        ? `https://www.hackerrank.com/domains/${domain}?query=${encodeURIComponent(q)}`
-        : `https://www.hackerrank.com/domains/${domain}`;
-      window.open(url, "_blank");
-    };
+    // =========================================================
+    // SECRET WORKSPACE UNLOCK (PRESERVED)
+    // =========================================================
+    const UNLOCK_KEY = "v1.2";
 
-    const unlockBox = document.getElementById("unlockBox");
-    const statusMsg = document.getElementById("statusMsg");
-    const camBox = document.getElementById("camBox");
-    const videoEl = document.getElementById("webcamVideo");
-    const faceRing = document.getElementById("faceRing");
-    const scanBarFill = document.getElementById("scanBarFill");
-    const faceUnlockSection = document.getElementById("faceUnlockSection");
-    const fallbackDivider = document.getElementById("fallbackDivider");
-    const startFaceScanBtn = document.getElementById("startFaceScanBtn");
-
-    let activeStream = null;
-    let scanLoopActive = false;
-    let camMode = "verify";
-    let pendingUser = "";
-    let pendingToken = "";
-    let faceApiReadyPromise = null;
-    let failedAttempts = 0;
-
-    function refreshFaceUI() {
-      const enrolled = Boolean(
-        localStorage.getItem("hr_face_v2_vec") &&
-        localStorage.getItem("hr_face_v2_enc") &&
-        localStorage.getItem("hr_face_v2_pad")
-      );
-      faceUnlockSection.style.display = enrolled ? "block" : "none";
-      fallbackDivider.style.display = enrolled ? "block" : "none";
-    }
-    refreshFaceUI();
-
-    function stopCamera() {
-      scanLoopActive = false;
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
-      videoEl.srcObject = null;
-      camBox.classList.remove("active");
-      faceRing.classList.remove("locked");
-      scanBarFill.style.width = "0%";
-    }
-
-    document.getElementById("toggleOwnerBtn").onclick = () => {
-      unlockBox.classList.toggle("open");
-      if (!unlockBox.classList.contains("open")) stopCamera();
-    };
-
-    document.getElementById("cancelCamBtn").onclick = () => {
-      stopCamera();
-      statusMsg.style.color = "#94a3b8";
-      statusMsg.textContent = "Camera stopped. Enter your GitHub token below.";
-    };
-
-    // Lazy-load 128-D neural face recognition models ONLY when scanner opens
-    function loadFaceRecognitionModels() {
-      if (faceApiReadyPromise) return faceApiReadyPromise;
-      faceApiReadyPromise = (async () => {
-        try {
-          if (!window.faceapi) {
-            await new Promise((resolve, reject) => {
-              const s = document.createElement("script");
-              s.src = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js";
-              s.onload = resolve;
-              s.onerror = reject;
-              document.head.appendChild(s);
-            });
-          }
-          const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/";
-          await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-          ]);
-          return true;
-        } catch (e) {
-          faceApiReadyPromise = null;
-          return false;
-        }
-      })();
-      return faceApiReadyPromise;
-    }
-
-    function euclideanDist(a, b) {
-      let sum = 0;
-      for (let i = 0; i < a.length; i++) {
-        const d = a[i] - b[i];
-        sum += d * d;
-      }
-      return Math.sqrt(sum);
-    }
-
-    function cosineSim(a, b) {
-      let dot = 0, ma = 0, mb = 0;
-      for (let i = 0; i < a.length; i++) {
-        dot += a[i] * b[i];
-        ma += a[i] * a[i];
-        mb += b[i] * b[i];
-      }
-      return dot / ((Math.sqrt(ma) * Math.sqrt(mb)) || 1);
-    }
-
-    function averageDescriptors(list) {
-      const len = list[0].length;
-      const out = new Array(len).fill(0);
-      for (const vec of list) {
-        for (let i = 0; i < len; i++) out[i] += vec[i];
-      }
-      for (let i = 0; i < len; i++) out[i] /= list.length;
-      return out;
-    }
-
-    function xorEncrypt(text, keyArr) {
-      const bytes = new TextEncoder().encode(text);
-      const out = new Uint8Array(bytes.length);
-      for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyArr[i % keyArr.length];
-      return btoa(String.fromCharCode(...out));
-    }
-
-    function xorDecrypt(b64, keyArr) {
-      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      const out = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) out[i] = raw[i] ^ keyArr[i % keyArr.length];
-      return new TextDecoder().decode(out);
-    }
-
-    async function handleScanComplete(avgDescriptor) {
-      if (camMode === "enroll") {
-        const pad = crypto.getRandomValues(new Uint8Array(32));
-        localStorage.setItem("hr_face_v2_user", pendingUser);
-        localStorage.setItem("hr_face_v2_vec", JSON.stringify(avgDescriptor));
-        localStorage.setItem("hr_face_v2_pad", JSON.stringify(Array.from(pad)));
-        localStorage.setItem("hr_face_v2_enc", xorEncrypt(pendingToken, pad));
-        failedAttempts = 0;
-        startFaceScanBtn.disabled = false;
-        stopCamera();
-        refreshFaceUI();
-        await fetchVault(pendingUser, pendingToken);
-        return;
-      }
-
-      const savedVec = JSON.parse(localStorage.getItem("hr_face_v2_vec") || "null");
-      const savedPad = JSON.parse(localStorage.getItem("hr_face_v2_pad") || "null");
-      const savedEnc = localStorage.getItem("hr_face_v2_enc");
-      const savedUser = localStorage.getItem("hr_face_v2_user");
-
-      stopCamera();
-
-      if (!savedVec || !savedPad || !savedEnc || !savedUser || savedVec.length !== 128) {
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "⚠️ No 128-D face profile found. Unlock with your GitHub token below to enroll.";
-        return;
-      }
-
-      const dist = euclideanDist(avgDescriptor, savedVec);
-      const sim = cosineSim(avgDescriptor, savedVec);
-
-      // Strict dual-gate: Euclidean distance <= 0.42 AND cosine similarity >= 0.91
-      if (dist <= 0.42 && sim >= 0.91) {
-        failedAttempts = 0;
-        statusMsg.style.color = "#2ec866";
-        statusMsg.textContent = `✅ Identity confirmed (dist ${dist.toFixed(2)}). Unlocking...`;
-        const token = xorDecrypt(savedEnc, savedPad);
-        await fetchVault(savedUser, token);
-      } else {
-        failedAttempts++;
-        statusMsg.style.color = "#f87171";
-        if (failedAttempts >= 2) {
-          startFaceScanBtn.disabled = true;
-          statusMsg.textContent = `🚫 Unauthorized face rejected (dist ${dist.toFixed(2)} > 0.42). Face scan locked — use GitHub token below.`;
-        } else {
-          statusMsg.textContent = `❌ Face rejected (dist ${dist.toFixed(2)} > 0.42). 1 scan attempt remaining or use token below.`;
-        }
-      }
-    }
-
-    async function startBiometricScan(mode) {
-      if (mode === "verify" && failedAttempts >= 2) {
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "🚫 Face scan locked after failed attempts. Unlock with your GitHub token below.";
-        return;
-      }
-
-      camMode = mode;
-      statusMsg.style.color = "#94a3b8";
-      statusMsg.textContent = "⏳ Loading 128-D neural face recognition model & camera...";
-
+    async function unlockPrivateWorkspace() {
       try {
-        const [stream, modelsLoaded] = await Promise.all([
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 360 } }),
-          loadFaceRecognitionModels()
-        ]);
-
-        if (!modelsLoaded) {
-          stream.getTracks().forEach(t => t.stop());
-          statusMsg.style.color = "#f87171";
-          statusMsg.textContent = "⚠️ Neural face model failed to load (offline/blocked). Use GitHub token below.";
-          return;
-        }
-
-        activeStream = stream;
-        videoEl.srcObject = stream;
-        await videoEl.play();
-        camBox.classList.add("active");
-        scanLoopActive = true;
-
-        const targetFrames = 4;
-        const descriptors = [];
-        const nosePositions = [];
-        const startTime = Date.now();
-        const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.7 });
-
-        statusMsg.textContent = mode === "enroll"
-          ? "Look straight at the camera inside the oval (capturing 4 neural frames)..."
-          : "Look straight at the camera — verifying 128-D face embedding...";
-
-        const scanFrame = async () => {
-          if (!scanLoopActive) return;
-
-          if (Date.now() - startTime > 15000) {
-            stopCamera();
-            statusMsg.style.color = "#f87171";
-            statusMsg.textContent = "⏱️ Scan timed out. Ensure good front lighting or use GitHub token below.";
-            return;
-          }
-
-          if (videoEl.readyState >= 2) {
-            const det = await faceapi
-              .detectSingleFace(videoEl, detectorOpts)
-              .withFaceLandmarks()
-              .withFaceDescriptor();
-
-            if (det && det.detection.box.width >= 105) {
-              const pts = det.landmarks.positions;
-              const leftEye = pts[36];
-              const rightEye = pts[45];
-              const noseTip = pts[30];
-              const eyeSpan = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y) || 1;
-              const noseRatio = (noseTip.x - leftEye.x) / eyeSpan;
-
-              // Require frontal face orientation (reject angled side views)
-              if (noseRatio >= 0.36 && noseRatio <= 0.64) {
-                const desc = Array.from(det.descriptor);
-
-                // Ensure all 4 frames come from the same face during capture
-                const consistent = descriptors.length === 0 || euclideanDist(desc, descriptors[0]) < 0.35;
-                if (consistent) {
-                  descriptors.push(desc);
-                  nosePositions.push({ x: noseTip.x / eyeSpan, y: noseTip.y / eyeSpan });
-                  faceRing.classList.add("locked");
-                  scanBarFill.style.width = `${Math.min(100, (descriptors.length / targetFrames) * 100)}%`;
-
-                  if (descriptors.length >= targetFrames) {
-                    // Liveness micro-motion check (rejects frozen/static image spoofs)
-                    let maxShift = 0;
-                    for (let i = 1; i < nosePositions.length; i++) {
-                      const shift = Math.hypot(
-                        nosePositions[i].x - nosePositions[0].x,
-                        nosePositions[i].y - nosePositions[0].y
-                      );
-                      if (shift > maxShift) maxShift = shift;
-                    }
-                    if (maxShift < 0.0025) {
-                      descriptors.shift();
-                      nosePositions.shift();
-                      statusMsg.textContent = "Move your head slightly to confirm live presence...";
-                    } else {
-                      const avg = averageDescriptors(descriptors);
-                      await handleScanComplete(avg);
-                      return;
-                    }
-                  }
-                }
-              } else {
-                faceRing.classList.remove("locked");
-              }
-            } else {
-              faceRing.classList.remove("locked");
-            }
-          }
-
-          setTimeout(scanFrame, 140);
-        };
-
-        scanFrame();
-      } catch (err) {
-        stopCamera();
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "⚠️ Camera blocked or unavailable. Enter your GitHub token below.";
-      }
-    }
-
-    startFaceScanBtn.onclick = () => startBiometricScan("verify");
-
-    async function fetchVault(user, token) {
-      statusMsg.style.color = "#94a3b8";
-      statusMsg.textContent = "⏳ Authenticating with GitHub...";
-
-      try {
-        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/hr-private-vault/contents/real-tool.html`, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github.raw+json"
-          }
-        });
-
-        if (!res.ok) {
-          statusMsg.style.color = "#f87171";
-          statusMsg.textContent = "❌ Access denied. Check your GitHub username and token.";
-          sessionStorage.removeItem("hr_vault_user");
-          sessionStorage.removeItem("hr_vault_token");
-          return;
-        }
-
-        failedAttempts = 0;
+        const res = await fetch("real-tool.html?t=" + Date.now());
+        if (!res.ok) return;
         const html = await res.text();
-        sessionStorage.setItem("hr_vault_user", user);
-        sessionStorage.setItem("hr_vault_token", token);
-
         document.open();
         document.write(html);
         document.close();
-      } catch (err) {
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "❌ Network error while contacting GitHub.";
-      }
+      } catch (e) {}
     }
 
-    document.getElementById("unlockBtn").onclick = async () => {
-      const user = document.getElementById("ghUser").value.trim();
-      const token = document.getElementById("ghToken").value.trim();
-      const wantEnroll = document.getElementById("enrollFaceCheck").checked;
+    document.getElementById("accessSearchInput").addEventListener("input", (e) => {
+      if (e.target.value.trim() === UNLOCK_KEY) {
+        e.target.value = "";
+        unlockPrivateWorkspace();
+      }
+    });
+    document.getElementById("secretBuildTag").onclick = unlockPrivateWorkspace;
 
-      if (!user || !token) {
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "❌ Enter both your GitHub username and token.";
+    // =========================================================
+    // BUILT-IN HACKERRANK CONTESTS & CHALLENGES
+    // =========================================================
+    const BUILTIN_CONTESTS = [
+      {
+        id: "weekly-42",
+        title: "Weekly Algorithm Sprint #42",
+        durationSec: 5400,
+        problems: [
+          {
+            id: "two-sum",
+            title: "Two Sum Indices",
+            diff: "Easy",
+            points: 20,
+            fnName: "twoSum",
+            description: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices <code>[i, j]</code> (with <code>i &lt; j</code>) of the two numbers such that they add up to <code>target</code>.<br/><br/><b>Constraints:</b> 2 &le; nums.length &le; 10<sup>4</sup>, exactly one valid pair exists.",
+            sampleIn: "nums = [2, 7, 11, 15], target = 9",
+            sampleOut: "[0, 1]",
+            starterCode: "function twoSum(nums, target) {\n  const seen = new Map();\n  // Return [i, j]\n  \n}",
+            tests: [
+              { args: [[2, 7, 11, 15], 9], expected: [0, 1], hidden: false },
+              { args: [[3, 2, 4], 6], expected: [1, 2], hidden: false },
+              { args: [[3, 3], 6], expected: [0, 1], hidden: true },
+              { args: [[-4, -1, 3, 9, 12], 8], expected: [1, 3], hidden: true }
+            ]
+          },
+          {
+            id: "valid-brackets",
+            title: "Balanced Brackets",
+            diff: "Medium",
+            points: 40,
+            fnName: "isValidBrackets",
+            description: "Given a string <code>s</code> containing just the characters <code>'('</code>, <code>')'</code>, <code>'{'</code>, <code>'}'</code>, <code>'['</code> and <code>']'</code>, return <code>true</code> if the input string is valid, or <code>false</code> otherwise.<br/><br/><b>Constraints:</b> 1 &le; s.length &le; 10<sup>4</sup>.",
+            sampleIn: 's = "{[()]}"',
+            sampleOut: "true",
+            starterCode: "function isValidBrackets(s) {\n  // Return boolean\n  \n}",
+            tests: [
+              { args: ["{[()]}"], expected: true, hidden: false },
+              { args: ["([)]"], expected: false, hidden: false },
+              { args: ["((()))[]{}"], expected: true, hidden: true },
+              { args: ["((("], expected: false, hidden: true }
+            ]
+          },
+          {
+            id: "max-subarray",
+            title: "Maximum Contiguous Subarray",
+            diff: "Medium",
+            points: 50,
+            fnName: "maxSubArray",
+            description: "Given an integer array <code>nums</code>, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.<br/><br/><b>Constraints:</b> 1 &le; nums.length &le; 10<sup>5</sup>, -10<sup>4</sup> &le; nums[i] &le; 10<sup>4</sup>.",
+            sampleIn: "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+            sampleOut: "6",
+            starterCode: "function maxSubArray(nums) {\n  // Kadane's algorithm\n  \n}",
+            tests: [
+              { args: [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], expected: 6, hidden: false },
+              { args: [[1]], expected: 1, hidden: false },
+              { args: [[5, 4, -1, 7, 8]], expected: 23, hidden: true },
+              { args: [[-8, -3, -6, -2, -5]], expected: -2, hidden: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: "ds-bootcamp",
+        title: "Data Structures & Strings Cup",
+        durationSec: 3600,
+        problems: [
+          {
+            id: "longest-unique",
+            title: "Longest Unique Substring",
+            diff: "Medium",
+            points: 45,
+            fnName: "lengthOfLongestSubstring",
+            description: "Given a string <code>s</code>, return the length of the longest contiguous substring without duplicate characters.",
+            sampleIn: 's = "abcabcbb"',
+            sampleOut: "3",
+            starterCode: "function lengthOfLongestSubstring(s) {\n  // Sliding window\n  \n}",
+            tests: [
+              { args: ["abcabcbb"], expected: 3, hidden: false },
+              { args: ["bbbbb"], expected: 1, hidden: false },
+              { args: ["pwwkew"], expected: 3, hidden: true },
+              { args: [""], expected: 0, hidden: true }
+            ]
+          },
+          {
+            id: "binary-search",
+            title: "Rotated Array Search",
+            diff: "Hard",
+            points: 80,
+            fnName: "searchRotated",
+            description: "Given a sorted integer array <code>nums</code> rotated at an unknown pivot and an integer <code>target</code>, return the index of <code>target</code> in <code>O(log n)</code> time, or <code>-1</code> if not found.",
+            sampleIn: "nums = [4, 5, 6, 7, 0, 1, 2], target = 0",
+            sampleOut: "4",
+            starterCode: "function searchRotated(nums, target) {\n  // Return index or -1\n  \n}",
+            tests: [
+              { args: [[4, 5, 6, 7, 0, 1, 2], 0], expected: 4, hidden: false },
+              { args: [[4, 5, 6, 7, 0, 1, 2], 3], expected: -1, hidden: false },
+              { args: [[1], 0], expected: -1, hidden: true },
+              { args: [[6, 7, 1, 2, 3, 4, 5], 2], expected: 3, hidden: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let customContests = JSON.parse(localStorage.getItem("hr_custom_contests") || "[]");
+    let solvedMap = JSON.parse(localStorage.getItem("hr_solved_map") || "{}");
+    let codeDrafts = JSON.parse(localStorage.getItem("hr_code_drafts") || "{}");
+
+    let activeContestIdx = 0;
+    let activeProbIdx = 0;
+    let remainingSec = 5400;
+
+    function allContests() {
+      return [...BUILTIN_CONTESTS, ...customContests];
+    }
+
+    // Countdown Timer
+    setInterval(() => {
+      if (remainingSec > 0) remainingSec--;
+      const h = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("contestTimer").textContent = `⏱ ${h}:${m}:${s}`;
+    }, 1000);
+
+    function updateLineNumbers() {
+      const lines = document.getElementById("codeEditor").value.split("\n").length;
+      document.getElementById("lineNums").innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join("<br/>");
+    }
+
+    const codeEditor = document.getElementById("codeEditor");
+    codeEditor.addEventListener("input", () => {
+      updateLineNumbers();
+      const prob = allContests()[activeContestIdx].problems[activeProbIdx];
+      codeDrafts[prob.id] = codeEditor.value;
+      localStorage.setItem("hr_code_drafts", JSON.stringify(codeDrafts));
+    });
+    codeEditor.addEventListener("scroll", () => {
+      document.getElementById("lineNums").scrollTop = codeEditor.scrollTop;
+    });
+    codeEditor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+        codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
+        codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+        updateLineNumbers();
+      }
+    });
+
+    function renderContestUI() {
+      const contests = allContests();
+      const select = document.getElementById("contestSelect");
+      select.innerHTML = contests.map((c, idx) => `<option value="${idx}" ${idx === activeContestIdx ? "selected" : ""}>${c.title}</option>`).join("");
+
+      const contest = contests[activeContestIdx];
+      const totalPts = contest.problems.reduce((sum, p) => sum + (solvedMap[p.id] ? p.points : 0), 0);
+      const maxPts = contest.problems.reduce((sum, p) => sum + p.points, 0);
+      document.getElementById("contestScore").textContent = `Score: ${totalPts} / ${maxPts} pts`;
+
+      const probList = document.getElementById("problemList");
+      probList.innerHTML = contest.problems.map((p, idx) => {
+        const diffCls = p.diff === "Easy" ? "diff-easy" : p.diff === "Hard" ? "diff-hard" : "diff-med";
+        const isSolved = !!solvedMap[p.id];
+        return `
+          <div class="prob-card ${idx === activeProbIdx ? "active" : ""}" data-pidx="${idx}">
+            <div class="prob-card-top">
+              <span>${isSolved ? "✅ " : ""}${p.title}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="${diffCls}">${p.diff}</span>
+              <span style="font-size:11px; color:#94a3b8;">${p.points} pts</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      probList.querySelectorAll(".prob-card").forEach(card => {
+        card.onclick = () => {
+          activeProbIdx = Number(card.dataset.pidx);
+          renderContestUI();
+        };
+      });
+
+      const prob = contest.problems[activeProbIdx];
+      const diffCls = prob.diff === "Easy" ? "diff-easy" : prob.diff === "Hard" ? "diff-hard" : "diff-med";
+      document.getElementById("problemPane").innerHTML = `
+        <h2>${prob.title}</h2>
+        <div class="tag-row">
+          <span class="${diffCls}" style="font-weight:700;">${prob.diff}</span>
+          <span>• Max Score: <b>${prob.points}</b></span>
+          <span>• Function: <code>${prob.fnName}()</code></span>
+        </div>
+        <div>${prob.description}</div>
+        <div style="margin-top:14px; font-weight:700; color:#f8fafc;">Sample Input</div>
+        <div class="sample-box">${prob.sampleIn}</div>
+        <div style="font-weight:700; color:#f8fafc;">Sample Output</div>
+        <div class="sample-box">${prob.sampleOut}</div>
+      `;
+
+      codeEditor.value = codeDrafts[prob.id] !== undefined ? codeDrafts[prob.id] : prob.starterCode;
+      updateLineNumbers();
+    }
+
+    document.getElementById("contestSelect").onchange = (e) => {
+      activeContestIdx = Number(e.target.value);
+      activeProbIdx = 0;
+      remainingSec = allContests()[activeContestIdx].durationSec || 3600;
+      renderContestUI();
+    };
+
+    document.getElementById("btnResetCode").onclick = () => {
+      const prob = allContests()[activeContestIdx].problems[activeProbIdx];
+      delete codeDrafts[prob.id];
+      localStorage.setItem("hr_code_drafts", JSON.stringify(codeDrafts));
+      codeEditor.value = prob.starterCode;
+      updateLineNumbers();
+    };
+
+    // =========================================================
+    // ISOLATED WEB WORKER CODE JUDGE (WITH 1.5s TIMEOUT)
+    // =========================================================
+    function executeTests(includeHidden) {
+      const prob = allContests()[activeContestIdx].problems[activeProbIdx];
+      const tests = includeHidden ? prob.tests : prob.tests.filter(t => !t.hidden);
+      const userCode = codeEditor.value;
+      const consoleOut = document.getElementById("consoleOutput");
+      const statusEl = document.getElementById("judgeStatus");
+
+      statusEl.textContent = "⏳ Running in sandbox...";
+      consoleOut.innerHTML = `<div style="color:#38bdf8;">Compiling &amp; executing ${tests.length} test case(s)...</div>`;
+
+      const workerSrc = `
+        self.onmessage = function(e) {
+          const { code, fnName, tests } = e.data;
+          try {
+            const factory = new Function(code + "\\nreturn typeof " + fnName + " === 'function' ? " + fnName + " : null;");
+            const fn = factory();
+            if (!fn) {
+              self.postMessage({ error: "Function '" + fnName + "' is not defined." });
+              return;
+            }
+            const results = tests.map((t, idx) => {
+              const clonedArgs = JSON.parse(JSON.stringify(t.args));
+              const t0 = performance.now();
+              const actual = fn(...clonedArgs);
+              const ms = (performance.now() - t0).toFixed(2);
+              const passed = JSON.stringify(actual) === JSON.stringify(t.expected);
+              return {
+                idx,
+                hidden: t.hidden,
+                passed,
+                ms,
+                input: t.hidden ? "[Hidden Input]" : JSON.stringify(t.args),
+                expected: t.hidden ? "[Hidden]" : JSON.stringify(t.expected),
+                actual: t.hidden && !passed ? "[Hidden Output]" : JSON.stringify(actual)
+              };
+            });
+            self.postMessage({ results });
+          } catch (err) {
+            self.postMessage({ error: err && err.message ? err.message : String(err) });
+          }
+        };
+      `;
+
+      const blob = new Blob([workerSrc], { type: "application/javascript" });
+      const blobUrl = URL.createObjectURL(blob);
+      const worker = new Worker(blobUrl);
+
+      const timeoutId = setTimeout(() => {
+        worker.terminate();
+        URL.revokeObjectURL(blobUrl);
+        statusEl.textContent = "❌ Time Limit Exceeded";
+        consoleOut.innerHTML = `<div style="color:#f87171; font-weight:700;">⏱ Time Limit Exceeded (1500ms) — Check for infinite loops.</div>`;
+      }, 1500);
+
+      worker.onmessage = (e) => {
+        clearTimeout(timeoutId);
+        worker.terminate();
+        URL.revokeObjectURL(blobUrl);
+
+        if (e.data.error) {
+          statusEl.textContent = "❌ Runtime Error";
+          consoleOut.innerHTML = `<div style="color:#f87171; font-weight:700;">Runtime Error:</div><pre style="color:#fecaca; margin:6px 0;">${e.data.error}</pre>`;
+          return;
+        }
+
+        const results = e.data.results;
+        const allPassed = results.every(r => r.passed);
+        statusEl.textContent = allPassed ? `✅ Accepted (${results.length}/${results.length})` : `❌ Failed`;
+
+        if (allPassed && includeHidden) {
+          solvedMap[prob.id] = true;
+          localStorage.setItem("hr_solved_map", JSON.stringify(solvedMap));
+          renderContestUI();
+        }
+
+        const pills = results.map(r =>
+          `<span class="test-pill ${r.passed ? "test-pass" : "test-fail"}">${r.passed ? "✓" : "✕"} Case ${r.idx + 1} (${r.ms}ms)</span>`
+        ).join("");
+
+        const firstFail = results.find(r => !r.passed);
+        const detailHtml = allPassed
+          ? `<div style="color:#2ec866; font-weight:700; margin-top:6px;">🎉 ${includeHidden ? `Accepted! +${prob.points} pts awarded.` : "All sample test cases passed! Ready to Submit."}</div>`
+          : `<div style="color:#f87171; margin-top:6px;">
+              <b>Failed on Test Case ${firstFail.idx + 1}:</b><br/>
+              Input: <code>${firstFail.input}</code><br/>
+              Expected: <code>${firstFail.expected}</code><br/>
+              Your Output: <code>${firstFail.actual}</code>
+            </div>`;
+
+        consoleOut.innerHTML = pills + detailHtml;
+      };
+
+      worker.postMessage({ code: userCode, fnName: prob.fnName, tests });
+    }
+
+    document.getElementById("btnRunSample").onclick = () => executeTests(false);
+    document.getElementById("btnSubmitCode").onclick = () => executeTests(true);
+
+    // =========================================================
+    // CUSTOM CONTEST CREATOR MODAL
+    // =========================================================
+    const modal = document.getElementById("customModal");
+    document.getElementById("btnOpenModal").onclick = () => modal.classList.add("open");
+    document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
+
+    document.getElementById("btnSaveContest").onclick = () => {
+      const cTitle = document.getElementById("cContestTitle").value.trim() || "Custom Algorithm Contest";
+      const durMin = Math.max(5, parseInt(document.getElementById("cDuration").value, 10) || 60);
+      const pTitle = document.getElementById("cProbTitle").value.trim() || "Custom Challenge #1";
+      const [diff, ptsStr] = document.getElementById("cDiff").value.split("|");
+      const desc = document.getElementById("cDesc").value.trim() || "Implement the function to pass all test cases.";
+      const fnName = document.getElementById("cFnName").value.trim() || "solve";
+      const starter = document.getElementById("cStarter").value.replace(/\\n/g, "\n");
+      const rawTests = document.getElementById("cTests").value.trim().split("\n").filter(Boolean);
+
+      const parsedTests = [];
+      rawTests.forEach((line, i) => {
+        const parts = line.split("->");
+        if (parts.length === 2) {
+          try {
+            const args = JSON.parse(parts[0].trim());
+            const expected = JSON.parse(parts[1].trim());
+            parsedTests.push({
+              args: Array.isArray(args) ? args : [args],
+              expected,
+              hidden: i >= 2
+            });
+          } catch (err) {}
+        }
+      });
+
+      if (!parsedTests.length) {
+        alert("Add at least one valid test case in JSON format, e.g.: [[1, 2], 3] -> true");
         return;
       }
 
-      if (wantEnroll) {
-        pendingUser = user;
-        pendingToken = token;
-        await startBiometricScan("enroll");
-      } else {
-        await fetchVault(user, token);
+      const newContest = {
+        id: "custom-" + Date.now(),
+        title: cTitle,
+        durationSec: durMin * 60,
+        problems: [{
+          id: "prob-" + Date.now(),
+          title: pTitle,
+          diff,
+          points: Number(ptsStr) || 50,
+          fnName,
+          description: desc.replace(/\n/g, "<br/>"),
+          sampleIn: JSON.stringify(parsedTests[0].args),
+          sampleOut: JSON.stringify(parsedTests[0].expected),
+          starterCode: starter,
+          tests: parsedTests
+        }]
+      };
+
+      customContests.push(newContest);
+      localStorage.setItem("hr_custom_contests", JSON.stringify(customContests));
+
+      // Optional Firebase Cloud Sync if configured in your workspace settings
+      const fb = (localStorage.getItem("hr_ws_fb") || "").trim().replace(/\/+$/, "");
+      if (fb) {
+        fetch(`${fb}/users/turmunkh3um6/customContests.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(customContests)
+        }).catch(() => {});
       }
+
+      activeContestIdx = allContests().length - 1;
+      activeProbIdx = 0;
+      remainingSec = durMin * 60;
+      modal.classList.remove("open");
+      renderContestUI();
     };
 
-    const sUser = sessionStorage.getItem("hr_vault_user");
-    const sToken = sessionStorage.getItem("hr_vault_token");
-    if (sUser && sToken) {
-      fetchVault(sUser, sToken);
-    }
+    renderContestUI();
   </script>
 </body>
 </html>
