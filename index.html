@@ -8,7 +8,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #0e141e; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Top HackerRank-Style Navbar */
     .hr-nav { background: #161f2c; border-bottom: 1px solid #263244; padding: 0 18px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hr-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: #f8fafc; letter-spacing: -0.3px; }
     .hr-badge { width: 14px; height: 16px; background: #2ec866; border-radius: 2px; display: inline-block; }
@@ -25,13 +24,11 @@
     button.sec:hover { background: #334155; }
     button.sm { padding: 5px 9px; font-size: 11px; }
 
-    /* Contest Header Bar */
     .contest-bar { background: #121924; border-bottom: 1px solid #263244; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .contest-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .timer-pill { background: #1e293b; border: 1px solid #334155; color: #38bdf8; font-family: monospace; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 5px; }
     .score-pill { background: rgba(46, 200, 102, 0.12); border: 1px solid rgba(46, 200, 102, 0.35); color: #2ec866; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 5px; }
 
-    /* Split Workspace */
     .workspace { flex: 1; display: grid; grid-template-columns: 240px 1fr 1.15fr; min-height: calc(100vh - 134px); }
     @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
 
@@ -45,13 +42,11 @@
     .diff-med { color: #f59e0b; font-size: 11px; }
     .diff-hard { color: #ef4444; font-size: 11px; }
 
-    /* Problem Description Pane */
     .problem-pane { background: #0e141e; border-right: 1px solid #263244; padding: 18px 20px; overflow-y: auto; line-height: 1.6; font-size: 13px; }
     .problem-pane h2 { margin: 0 0 6px; font-size: 19px; color: #f8fafc; }
     .tag-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; font-size: 11px; color: #94a3b8; }
     .sample-box { background: #161f2c; border: 1px solid #263244; border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; color: #cbd5e1; }
 
-    /* Code Editor & Console Pane */
     .editor-pane { display: flex; flex-direction: column; background: #0b1019; }
     .editor-toolbar { background: #161f2c; border-bottom: 1px solid #263244; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .editor-wrap { flex: 1; display: flex; position: relative; min-height: 260px; }
@@ -64,7 +59,6 @@
     .test-pass { background: rgba(46, 200, 102, 0.16); color: #2ec866; border: 1px solid rgba(46, 200, 102, 0.4); }
     .test-fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    /* Custom Contest Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #161f2c; border: 1px solid #334155; border-radius: 10px; max-width: 560px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
@@ -73,11 +67,12 @@
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
 
     .hr-footer { background: #111824; border-top: 1px solid #263244; padding: 7px 18px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
+    #secretBuildTag { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 2px 6px; border-radius: 4px; }
+    #secretBuildTag:hover { color: #94a3b8; background: #1e293b; }
   </style>
 </head>
 <body>
   <div id="decoyApp" style="display:flex; flex-direction:column; min-height:100vh;">
-    <!-- Navbar -->
     <div class="hr-nav">
       <div style="display:flex; align-items:center; gap:20px;">
         <div class="hr-logo"><span class="hr-badge"></span> HackerRank</div>
@@ -93,7 +88,6 @@
       </div>
     </div>
 
-    <!-- Contest Control Bar -->
     <div class="contest-bar">
       <div class="contest-meta">
         <span style="font-size:12px; font-weight:700; color:#94a3b8;">Active Contest:</span>
@@ -106,18 +100,14 @@
       </div>
     </div>
 
-    <!-- Main 3-Column Contest IDE -->
     <div class="workspace">
-      <!-- Challenge List -->
       <div class="sidebar">
         <div class="sidebar-title">Contest Challenges</div>
         <div id="problemList" style="display:flex; flex-direction:column; gap:7px;"></div>
       </div>
 
-      <!-- Problem Statement -->
       <div class="problem-pane" id="problemPane"></div>
 
-      <!-- Editor & Judge Output -->
       <div class="editor-pane">
         <div class="editor-toolbar">
           <div style="font-size:12px; font-weight:700; color:#cbd5e1;">solution.js <span style="color:#64748b; font-weight:500;">(Node / V8 Sandbox)</span></div>
@@ -142,7 +132,7 @@
 
     <div class="hr-footer">
       <span>HackerRank Competitive Programming Environment • All test cases executed in isolated worker threads</span>
-      <span id="secretBuildTag" style="cursor:pointer;">Build v1.2</span>
+      <span id="secretBuildTag" role="button" tabindex="0">Build 1.2v</span>
     </div>
   </div>
 
@@ -201,28 +191,56 @@
 
   <script>
     // =========================================================
-    // SECRET WORKSPACE UNLOCK (PRESERVED)
+    // SECRET WORKSPACE UNLOCK (SUPPORTS 1.2v & v1.2 + FALLBACK)
     // =========================================================
-    const UNLOCK_KEY = "v1.2";
+    const UNLOCK_KEYS = ["v1.2", "1.2v"];
 
     async function unlockPrivateWorkspace() {
+      const tag = document.getElementById("secretBuildTag");
+      const prevText = tag.textContent;
+      tag.textContent = "Loading...";
+
+      // Local Chromebook file:// fallback (Chrome blocks fetch() on file:// URLs)
+      if (window.location.protocol === "file:") {
+        window.location.href = "real-tool.html";
+        return;
+      }
+
       try {
         const res = await fetch("real-tool.html?t=" + Date.now());
-        if (!res.ok) return;
+        if (!res.ok) {
+          tag.textContent = `Missing real-tool.html (HTTP ${res.status})`;
+          setTimeout(() => { tag.textContent = prevText; }, 4000);
+          return;
+        }
         const html = await res.text();
         document.open();
         document.write(html);
         document.close();
-      } catch (e) {}
+      } catch (e) {
+        window.location.href = "real-tool.html";
+      }
     }
 
     document.getElementById("accessSearchInput").addEventListener("input", (e) => {
-      if (e.target.value.trim() === UNLOCK_KEY) {
+      const val = e.target.value.trim().toLowerCase();
+      if (UNLOCK_KEYS.includes(val)) {
         e.target.value = "";
         unlockPrivateWorkspace();
       }
     });
-    document.getElementById("secretBuildTag").onclick = unlockPrivateWorkspace;
+
+    const secretTag = document.getElementById("secretBuildTag");
+    secretTag.addEventListener("click", (e) => {
+      e.preventDefault();
+      unlockPrivateWorkspace();
+    });
+    secretTag.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        unlockPrivateWorkspace();
+      }
+    });
 
     // =========================================================
     // BUILT-IN HACKERRANK CONTESTS & CHALLENGES
@@ -341,7 +359,6 @@
       return [...BUILTIN_CONTESTS, ...customContests];
     }
 
-    // Countdown Timer
     setInterval(() => {
       if (remainingSec > 0) remainingSec--;
       const h = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
@@ -445,9 +462,6 @@
       updateLineNumbers();
     };
 
-    // =========================================================
-    // ISOLATED WEB WORKER CODE JUDGE (WITH 1.5s TIMEOUT)
-    // =========================================================
     function executeTests(includeHidden) {
       const prob = allContests()[activeContestIdx].problems[activeProbIdx];
       const tests = includeHidden ? prob.tests : prob.tests.filter(t => !t.hidden);
@@ -546,9 +560,6 @@
     document.getElementById("btnRunSample").onclick = () => executeTests(false);
     document.getElementById("btnSubmitCode").onclick = () => executeTests(true);
 
-    // =========================================================
-    // CUSTOM CONTEST CREATOR MODAL
-    // =========================================================
     const modal = document.getElementById("customModal");
     document.getElementById("btnOpenModal").onclick = () => modal.classList.add("open");
     document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
@@ -605,7 +616,6 @@
       customContests.push(newContest);
       localStorage.setItem("hr_custom_contests", JSON.stringify(customContests));
 
-      // Optional Firebase Cloud Sync if configured in your workspace settings
       const fb = (localStorage.getItem("hr_ws_fb") || "").trim().replace(/\/+$/, "");
       if (fb) {
         fetch(`${fb}/users/turmunkh3um6/customContests.json`, {
