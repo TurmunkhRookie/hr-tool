@@ -6,34 +6,26 @@
   <title>HackerRank — Contests &amp; Algorithm Practice</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0e141e; color: #e2e8f0; min-height: 100vh; }
+    body { margin: 0; background: #0e141e; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
 
-    input, select, textarea { background: #0e141e; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 12px; padding: 7px 10px; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: #2ec866; }
-
-    button { background: #2ec866; color: #0b1019; border: none; border-radius: 6px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    button:hover { background: #25a854; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.sec { background: #263244; color: #e2e8f0; border: 1px solid #36455c; }
-    button.sec:hover { background: #334155; }
-    button.danger { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
-    button.danger:hover { background: #991b1b; }
-    button.yt { background: #ef4444; color: #fff; }
-    button.yt:hover { background: #dc2626; }
-    button.amber { background: #f59e0b; color: #0b1019; }
-    button.amber:hover { background: #d97706; }
-    button.sm { padding: 5px 9px; font-size: 11px; }
-
-    /* =========================================================
-       VIEW 1: HACKERRANK CONTEST DECOY
-       ========================================================= */
-    #decoyView { display: flex; flex-direction: column; min-height: 100vh; }
     .hr-nav { background: #161f2c; border-bottom: 1px solid #263244; padding: 0 18px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hr-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: #f8fafc; letter-spacing: -0.3px; }
     .hr-badge { width: 14px; height: 16px; background: #2ec866; border-radius: 2px; display: inline-block; }
     .hr-nav-links { display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: #94a3b8; }
     .hr-nav-links span.active { color: #2ec866; border-bottom: 2px solid #2ec866; padding: 15px 2px; }
     .hr-nav-right { display: flex; align-items: center; gap: 8px; }
+
+    input, select, textarea { background: #0e141e; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 12px; padding: 7px 10px; outline: none; width: 100%; }
+    input:focus, select:focus, textarea:focus { border-color: #2ec866; }
+
+    button { background: #2ec866; color: #0b1019; border: none; border-radius: 6px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    button:hover { background: #25a854; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.sec { background: #263244; color: #e2e8f0; border: 1px solid #36455c; }
+    button.sec:hover { background: #334155; }
+    button.danger { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+    button.danger:hover { background: #991b1b; }
+    button.sm { padding: 5px 9px; font-size: 11px; }
 
     .contest-bar { background: #121924; border-bottom: 1px solid #263244; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .contest-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -70,7 +62,7 @@
     .test-pass { background: rgba(46, 200, 102, 0.16); color: #2ec866; border: 1px solid rgba(46, 200, 102, 0.4); }
     .test-fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.84); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #161f2c; border: 1px solid #334155; border-radius: 10px; max-width: 560px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
     .modal h3 { margin: 0; font-size: 16px; color: #2ec866; }
@@ -78,116 +70,15 @@
     @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
 
+    .auth-error { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 12px; padding: 8px 10px; border-radius: 6px; display: none; }
+
     .hr-footer { background: #111824; border-top: 1px solid #263244; padding: 7px 18px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     #secretBuildTag { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 3px 8px; border-radius: 4px; }
     #secretBuildTag:hover { color: #e2e8f0; background: #1e293b; }
-
-    /* =========================================================
-       VIEW 2: PRIVATE WORKSPACE (CS2 POLY ARENA + MINI YOUTUBE)
-       ========================================================= */
-    #privateView { display: none; padding: 12px; background: #0b1019; min-height: 100vh; }
-    .ws-container { max-width: 920px; margin: 0 auto; background: #0e141e; border: 1px solid #2d3748; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .ws-topbar { background: #161f2c; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2d3748; }
-    .ws-brand { font-size: 14px; font-weight: 700; color: #2ec866; display: flex; align-items: center; gap: 8px; }
-    .ws-brand span { font-size: 11px; color: #94a3b8; font-weight: 500; }
-    .ws-top-actions { display: flex; gap: 6px; }
-
-    .ws-settings-drawer { display: none; background: #131b27; padding: 12px 14px; border-bottom: 1px solid #2d3748; flex-direction: column; gap: 8px; }
-    .ws-settings-drawer.open { display: flex; }
-
-    .ws-tabs { display: flex; background: #111824; border-bottom: 1px solid #2d3748; }
-    .ws-tab { flex: 1; padding: 10px 8px; background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .ws-tab:hover { color: #f8fafc; background: #161f2c; }
-    .ws-tab.active { color: #2ec866; border-bottom-color: #2ec866; background: #161f2c; }
-
-    .ws-panel { display: none; padding: 14px; flex-direction: column; gap: 10px; }
-    .ws-panel.active { display: flex; }
-    .ws-row { display: flex; gap: 8px; align-items: center; }
-
-    .fps-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #161f2c; border: 1px solid #2d3748; border-radius: 8px; padding: 8px 10px; }
-    .fps-group { display: flex; align-items: center; gap: 5px; }
-    .fps-label { font-size: 11px; color: #94a3b8; font-weight: 700; white-space: nowrap; }
-
-    .game-viewport { position: relative; width: 100%; height: 490px; background: #070b11; border: 1px solid #2d3748; border-radius: 8px; overflow: hidden; user-select: none; }
-    .game-viewport:fullscreen { width: 100vw; height: 100vh; border-radius: 0; border: none; }
-    #cs2Canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
-
-    .game-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; background: rgba(9, 14, 24, 0.84); backdrop-filter: blur(3px); z-index: 20; }
-    .game-overlay.hidden { display: none; }
-
-    .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
-    .hud-layer.active { display: block; }
-
-    .hud-top { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; background: rgba(11, 16, 25, 0.78); border: 1px solid rgba(255,255,255,0.14); padding: 5px 16px; border-radius: 6px; font-weight: 800; font-size: 14px; }
-    .score-t { color: #f59e0b; }
-    .score-ct { color: #38bdf8; }
-    .hud-timer { color: #f8fafc; font-variant-numeric: tabular-nums; min-width: 48px; text-align: center; }
-
-    .hud-fps { position: absolute; top: 10px; left: 10px; background: rgba(11, 16, 25, 0.74); border: 1px solid rgba(46, 200, 102, 0.35); color: #2ec866; font-family: monospace; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 5px; }
-
-    .hud-killfeed { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-    .kf-item { background: rgba(11, 16, 25, 0.84); border-right: 3px solid #2ec866; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #f8fafc; }
-    .kf-item.hs { border-right-color: #f59e0b; color: #fde68a; }
-
-    .hud-banner { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); background: rgba(11, 16, 25, 0.88); border: 1px solid #2ec866; padding: 8px 18px; border-radius: 8px; font-size: 15px; font-weight: 800; color: #f8fafc; text-align: center; display: none; }
-    .hud-prompt { position: absolute; bottom: 18%; left: 50%; transform: translateX(-50%); background: rgba(11, 16, 25, 0.82); border: 1px solid rgba(245, 158, 11, 0.55); padding: 4px 12px; border-radius: 5px; font-size: 11px; font-weight: 700; color: #fde68a; display: none; }
-
-    .hud-bomb-bar { position: absolute; bottom: 25%; left: 50%; transform: translateX(-50%); width: 230px; background: rgba(11, 16, 25, 0.9); border: 1px solid #f59e0b; padding: 6px 10px; border-radius: 6px; text-align: center; display: none; }
-    .bomb-fill { height: 6px; background: #f59e0b; border-radius: 3px; width: 0%; margin-top: 5px; }
-
-    .hud-bottom-left { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 14px; background: rgba(11, 16, 25, 0.78); border: 1px solid rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 6px; font-size: 16px; font-weight: 800; }
-    .hp-val { color: #2ec866; }
-    .ap-val { color: #38bdf8; }
-
-    .hud-bottom-right { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; background: rgba(11, 16, 25, 0.78); border: 1px solid rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 6px; }
-    .ammo-val { font-size: 16px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
-    .weap-slots { display: flex; gap: 7px; font-size: 10px; font-weight: 700; color: #94a3b8; }
-    .weap-slots span.active { color: #2ec866; text-decoration: underline; }
-
-    .crosshair { position: absolute; top: 50%; left: 50%; width: 0; height: 0; }
-    .ch-dot { position: absolute; width: 2px; height: 2px; left: -1px; top: -1px; background: #2ec866; box-shadow: 0 0 2px #000; }
-    .ch-arm { position: absolute; background: #2ec866; box-shadow: 0 0 2px #000; }
-    #chTop { width: 2px; height: 6px; left: -1px; top: -11px; }
-    #chBot { width: 2px; height: 6px; left: -1px; top: 5px; }
-    #chLeft { height: 2px; width: 6px; top: -1px; left: -11px; }
-    #chRight { height: 2px; width: 6px; top: -1px; left: 5px; }
-
-    .hitmarker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg); width: 14px; height: 14px; border: 2px solid #ef4444; opacity: 0; transition: opacity 0.08s; }
-
-    .awp-scope { position: absolute; inset: 0; display: none; background: radial-gradient(circle, transparent 31%, #000 32.5%); }
-    .awp-scope.active { display: block; }
-    .awp-scope::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,0.85); }
-    .awp-scope::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(0,0,0,0.85); }
-
-    .damage-flash { position: absolute; inset: 0; background: radial-gradient(circle, transparent 48%, rgba(220, 38, 38, 0.48) 100%); opacity: 0; transition: opacity 0.12s; }
-
-    .controls-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: #111824; border: 1px solid #2d3748; border-radius: 8px; padding: 7px 10px; font-size: 11px; color: #cbd5e1; }
-    .kbd { background: #1e293b; border: 1px solid #475569; border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 10px; color: #2ec866; font-weight: 700; }
-
-    .player-box { width: 100%; height: 225px; background: #090d14; border: 1px solid #2d3748; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .player-placeholder { text-align: center; color: #94a3b8; font-size: 12px; padding: 12px; }
-    #ytIframe { display: none; width: 100%; height: 100%; border: none; }
-    .now-playing { flex: 1; font-size: 12px; font-weight: 600; color: #2ec866; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .subtabs { display: flex; gap: 6px; border-bottom: 1px solid #2d3748; padding-bottom: 8px; }
-    .subtab { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 5px 10px; font-size: 11px; border-radius: 6px; cursor: pointer; }
-    .subtab.active { background: #2ec866; color: #0e141e; border-color: #2ec866; }
-
-    .song-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
-    .song-item { display: flex; gap: 10px; align-items: center; background: #161f2c; border: 1px solid #2d3748; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
-    .song-item:hover, .song-item.playing { border-color: #2ec866; background: #1b2738; }
-    .song-thumb { width: 64px; height: 42px; border-radius: 4px; object-fit: cover; background: #000; flex-shrink: 0; }
-    .song-info { flex: 1; min-width: 0; }
-    .song-title { font-size: 12px; font-weight: 600; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .song-meta { font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
-
-  <!-- =========================================================
-       VIEW 1: HACKERRANK CONTEST DECOY
-       ========================================================= -->
-  <div id="decoyView">
+  <div id="decoyApp" style="display:flex; flex-direction:column; min-height:100vh;">
     <div class="hr-nav">
       <div style="display:flex; align-items:center; gap:20px;">
         <div class="hr-logo"><span class="hr-badge"></span> HackerRank</div>
@@ -252,6 +143,44 @@
     </div>
   </div>
 
+  <!-- Private GitHub Repo Connection Modal -->
+  <div class="modal-backdrop" id="ghAuthModal">
+    <div class="modal" style="max-width:440px;">
+      <h3>🔒 Connect Private Workspace Repository</h3>
+      <div style="font-size:12px; color:#94a3b8; line-height:1.5;">
+        Fetches <code>real-tool.html</code> directly from your private GitHub repository via the GitHub API. Credentials stay only in this browser's local storage.
+      </div>
+      <div class="auth-error" id="ghAuthError"></div>
+      <div class="grid-2">
+        <div>
+          <label>GitHub Username</label>
+          <input type="text" id="ghOwnerInput" value="TurmunkhRookie" placeholder="TurmunkhRookie" />
+        </div>
+        <div>
+          <label>Private Repository Name</label>
+          <input type="text" id="ghRepoInput" placeholder="e.g. real-tool-vault" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>File Path in Private Repo</label>
+          <input type="text" id="ghPathInput" value="real-tool.html" placeholder="real-tool.html" />
+        </div>
+        <div>
+          <label>GitHub Personal Access Token</label>
+          <input type="password" id="ghTokenInput" placeholder="ghp_... or github_pat_..." />
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+        <button class="danger sm" id="btnClearGhCreds" type="button">Clear Saved</button>
+        <div style="display:flex; gap:8px;">
+          <button class="sec" id="btnCloseGhModal" type="button">Cancel</button>
+          <button id="btnConnectGhRepo" type="button">Connect &amp; Launch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Contest Builder Modal -->
   <div class="modal-backdrop" id="customModal">
     <div class="modal">
@@ -305,214 +234,9 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 2: PRIVATE WORKSPACE (CS2 POLY ARENA + MINI YOUTUBE)
-       ========================================================= -->
-  <div id="privateView">
-    <div class="ws-container">
-      <div class="ws-topbar">
-        <div class="ws-brand">⚡ HR Personal Workspace <span>@turmunkh3um6</span></div>
-        <div class="ws-top-actions">
-          <button class="sec sm" id="toggleSettingsBtn">⚙️ Settings</button>
-          <button class="danger sm" id="lockBtn" title="Unload everything & return to HackerRank decoy">🔒 Lock [P]</button>
-        </div>
-      </div>
-
-      <!-- Settings Drawer -->
-      <div class="ws-settings-drawer" id="settingsDrawer">
-        <div class="grid-2">
-          <div>
-            <label>Optional YouTube Data API Key (direct thumbnail search)</label>
-            <input type="password" id="ytApiKeyInput" placeholder="AIzaSy... (leave blank for built-in search)" style="width:100%;" />
-          </div>
-          <div>
-            <label>Firebase Realtime Database URL (Playlist Cloud Sync)</label>
-            <input type="text" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" style="width:100%;" />
-          </div>
-        </div>
-        <div class="ws-row" style="justify-content:flex-end;">
-          <button id="saveSettingsBtn">Save Settings</button>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div class="ws-tabs">
-        <button class="ws-tab active" data-tab="cs2">🎯 CS2 Poly Arena (60 FPS)</button>
-        <button class="ws-tab" data-tab="songs">▶️ Mini YouTube &amp; Playlist</button>
-      </div>
-
-      <!-- TAB 1: LOW-POLY STYLIZED CS2 ARENA -->
-      <div class="ws-panel active" id="panel-cs2">
-        <div class="ws-row" style="flex-wrap: wrap;">
-          <button id="btnStartGame">▶ Start / Resume</button>
-          <button class="sec" id="btnResetRound" disabled>↻ New Round</button>
-          <button class="amber" id="btnFullscreenGame" disabled>⛶ Fullscreen</button>
-          <button class="sec" id="btnToggleSound">🔊 SFX: On</button>
-          <button class="danger" id="btnUnloadGame" disabled title="Free 100% WebGL RAM">⏹ Unload</button>
-        </div>
-
-        <div class="fps-toolbar">
-          <div class="fps-group">
-            <span class="fps-label">Map:</span>
-            <select id="modeSelect" style="width:auto; padding:4px 8px;">
-              <option value="dust2_a" selected>💣 Dust 2 A-Site (3v3 C4)</option>
-              <option value="aim_botz">🎯 Aim Botz (Warmup)</option>
-              <option value="aim_1v1">⚔️ 1v1 Aim Redline</option>
-            </select>
-          </div>
-          <div class="fps-group">
-            <span class="fps-label">Side:</span>
-            <select id="sideSelect" style="width:auto; padding:4px 8px;">
-              <option value="T">Terrorist (Plant C4)</option>
-              <option value="CT">Counter-Terrorist</option>
-            </select>
-          </div>
-          <div class="fps-group">
-            <span class="fps-label">Bots:</span>
-            <select id="botDiffSelect" style="width:auto; padding:4px 8px;">
-              <option value="easy">Easy</option>
-              <option value="normal" selected>Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </div>
-          <div class="fps-group">
-            <span class="fps-label">Render Scale:</span>
-            <select id="scaleSelect" style="width:auto; padding:4px 8px;">
-              <option value="0.6">0.6x Chromebook Boost</option>
-              <option value="0.8" selected>0.8x Crisp Poly (60 FPS)</option>
-              <option value="1.0">1.0x Native</option>
-            </select>
-          </div>
-          <div class="fps-group">
-            <span class="fps-label">Sens:</span>
-            <select id="sensSelect" style="width:auto; padding:4px 8px;">
-              <option value="0.0016">Low</option>
-              <option value="0.0024" selected>Med</option>
-              <option value="0.0035">High</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="game-viewport" id="gameViewport">
-          <canvas id="cs2Canvas"></canvas>
-
-          <div class="game-overlay" id="gameOverlay">
-            <div style="font-size:18px; font-weight:800; color:#2ec866;" id="overlayTitle">🎯 CS2 Poly Edition — Flat-Shaded 60 FPS</div>
-            <div style="font-size:12px; color:#cbd5e1; max-width:520px; line-height:1.55;" id="overlayDesc">
-              Clean low-poly Dust 2 A-Site, animated viewmodels, magazine reloads, spray recoil, and articulated bots.<br/>
-              Press <b>[ESC]</b> to pause or <b>[P]</b> anytime to return to HackerRank.
-            </div>
-            <button id="btnOverlayPlay" style="padding:10px 22px; font-size:13px;">▶ Click to Play</button>
-          </div>
-
-          <div class="hud-layer" id="hudLayer">
-            <div class="hud-fps" id="hudFps">60 FPS | 0.8x</div>
-
-            <div class="hud-top">
-              <span class="score-t" id="hudScoreT">T 0</span>
-              <span class="hud-timer" id="hudTimer">1:45</span>
-              <span class="score-ct" id="hudScoreCT">0 CT</span>
-            </div>
-
-            <div class="hud-killfeed" id="hudKillfeed"></div>
-            <div class="hud-banner" id="hudBanner"></div>
-            <div class="hud-prompt" id="hudPrompt">Hold [E] to Plant C4</div>
-
-            <div class="hud-bomb-bar" id="hudBombBar">
-              <div style="font-size:11px; font-weight:800; color:#fde68a;" id="bombBarText">PLANTING C4...</div>
-              <div class="bomb-fill" id="bombBarFill"></div>
-            </div>
-
-            <div class="awp-scope" id="awpScope"></div>
-            <div class="crosshair" id="crosshair">
-              <div class="ch-dot"></div>
-              <div class="ch-arm" id="chTop"></div>
-              <div class="ch-arm" id="chBot"></div>
-              <div class="ch-arm" id="chLeft"></div>
-              <div class="ch-arm" id="chRight"></div>
-            </div>
-            <div class="hitmarker" id="hitmarker"></div>
-            <div class="damage-flash" id="damageFlash"></div>
-
-            <div class="hud-bottom-left">
-              <span class="hp-val" id="hudHp">➕ 100</span>
-              <span class="ap-val" id="hudAp">🛡️ 100</span>
-            </div>
-
-            <div class="hud-bottom-right">
-              <div class="ammo-val" id="hudAmmo">AK-47 • 30 / 90</div>
-              <div class="weap-slots">
-                <span id="slot1" class="active">[1] AK-47</span>
-                <span id="slot2">[2] AWP</span>
-                <span id="slot3">[3] Deagle</span>
-                <span id="slot4">[4] Knife</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="controls-strip">
-          <span><span class="kbd">WASD</span> Move</span>
-          <span>• <span class="kbd">Space</span> Jump</span>
-          <span>• <span class="kbd">Shift/C</span> Crouch</span>
-          <span>• <span class="kbd">Ctrl</span> Walk</span>
-          <span>• <span class="kbd">Click</span> Spray</span>
-          <span>• <span class="kbd">Right-Click</span> AWP 2x</span>
-          <span>• <span class="kbd">1-4</span> Weapons</span>
-          <span>• <span class="kbd">R</span> Reload</span>
-          <span>• <span class="kbd">F</span> Inspect</span>
-          <span>• <span class="kbd">E</span> Plant/Defuse</span>
-        </div>
-      </div>
-
-      <!-- TAB 2: MINI YOUTUBE SEARCH & STUDY PLAYLIST -->
-      <div class="ws-panel" id="panel-songs">
-        <div class="ws-row">
-          <input type="text" id="ytSearchInput" placeholder="Search any song, artist, or video on YouTube..." style="width:100%;" />
-          <button class="yt" id="btnYtSearch">🔍 Search</button>
-        </div>
-
-        <div class="player-box">
-          <div class="player-placeholder" id="playerPlaceholder">
-            <div style="margin-bottom:8px;">▶️ Mini-YouTube ready (0 RAM used until played)</div>
-            <button id="btnStartFirst">▶ Play Saved Track #1</button>
-          </div>
-          <iframe id="ytIframe" src="about:blank" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-        </div>
-
-        <div class="ws-row">
-          <button class="sec sm" id="btnPrevSong" title="Previous saved track">◀</button>
-          <div class="now-playing" id="nowPlayingText">Search YouTube above or pick a saved song below</div>
-          <button class="sec sm" id="btnSaveCurrent" style="display:none;">+ Save Track</button>
-          <button class="danger sm" id="btnStopSong" title="Unload player to free RAM">⏹ Stop</button>
-          <button class="sec sm" id="btnNextSong" title="Next saved track">▶</button>
-        </div>
-
-        <div class="subtabs">
-          <button class="subtab active" id="subtabSaved">📌 Saved Playlist (<span id="savedCount">10</span>)</button>
-          <button class="subtab" id="subtabSearch">🔍 Search Results (<span id="searchCount">0</span>)</button>
-        </div>
-
-        <div id="savedView" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="ws-row">
-            <input type="text" id="ytLinkInput" placeholder="Or paste a direct YouTube URL / video ID to add..." style="width:100%;" />
-            <button class="sec" id="btnAddYtLink">+ Add URL</button>
-          </div>
-          <div class="song-list" id="songListContainer"></div>
-        </div>
-
-        <div id="searchView" style="display:none; flex-direction:column; gap:8px;">
-          <div class="song-list" id="searchResultsContainer">
-            <div style="font-size:12px; color:#94a3b8; text-align:center; padding:16px;">Type a song name above and press Enter or Search.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
     // =========================================================
-    // SHARED HELPERS & INSTANT VIEW SWITCHER (ZERO 404s)
+    // SAFE HELPERS
     // =========================================================
     function esc(str) {
       return String(str == null ? "" : str)
@@ -535,61 +259,174 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    const decoyView = document.getElementById("decoyView");
-    const privateView = document.getElementById("privateView");
-    let workspaceUnlocked = false;
-
-    function openPrivateWorkspace() {
-      workspaceUnlocked = true;
-      decoyView.style.display = "none";
-      privateView.style.display = "block";
-      document.title = "HR Personal Workspace — @turmunkh3um6";
-    }
-
-    function panicLockWorkspace() {
-      if (document.pointerLockElement) {
-        try { document.exitPointerLock(); } catch (e) {}
-      }
-      if (document.fullscreenElement) {
-        try { document.exitFullscreen(); } catch (e) {}
-      }
-      if (window.CS2Poly) window.CS2Poly.unload();
-      stopTrack();
-      workspaceUnlocked = false;
-      privateView.style.display = "none";
-      decoyView.style.display = "flex";
-      document.title = "HackerRank — Contests & Algorithm Practice";
-    }
-
+    // =========================================================
+    // 2-REPO PRIVATE CONNECTOR (GITHUB REST API + TOKEN)
+    // =========================================================
     const UNLOCK_KEYS = ["v1.2", "1.2v", "1.2"];
+    const ghAuthModal = document.getElementById("ghAuthModal");
+    const ghAuthError = document.getElementById("ghAuthError");
+    const ghOwnerInput = document.getElementById("ghOwnerInput");
+    const ghRepoInput = document.getElementById("ghRepoInput");
+    const ghPathInput = document.getElementById("ghPathInput");
+    const ghTokenInput = document.getElementById("ghTokenInput");
+    const btnConnectGhRepo = document.getElementById("btnConnectGhRepo");
+
+    function loadSavedGhCreds() {
+      ghOwnerInput.value = localStorage.getItem("hr_gh_owner") || "TurmunkhRookie";
+      ghRepoInput.value = localStorage.getItem("hr_gh_repo") || "";
+      ghPathInput.value = localStorage.getItem("hr_gh_path") || "real-tool.html";
+      ghTokenInput.value = localStorage.getItem("hr_gh_token") || "";
+    }
+    loadSavedGhCreds();
+
+    function normalizeRepoName(rawRepo, rawOwner) {
+      let r = rawRepo.trim().replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "");
+      if (r.includes("github.com/")) {
+        const parts = r.split("github.com/")[1].split("/").filter(Boolean);
+        if (parts.length >= 2) return { owner: parts[0], repo: parts[1] };
+      }
+      if (r.includes("/")) {
+        const parts = r.split("/").filter(Boolean);
+        return { owner: parts[0], repo: parts[1] };
+      }
+      return { owner: rawOwner.trim() || "TurmunkhRookie", repo: r };
+    }
+
+    function openGhAuthModal(errMsg = "") {
+      loadSavedGhCreds();
+      if (errMsg) {
+        ghAuthError.textContent = errMsg;
+        ghAuthError.style.display = "block";
+      } else {
+        ghAuthError.style.display = "none";
+      }
+      ghAuthModal.classList.add("open");
+      if (!ghRepoInput.value) ghRepoInput.focus();
+      else if (!ghTokenInput.value) ghTokenInput.focus();
+    }
+
+    async function fetchAndLaunchPrivateRepo(ownerRaw, repoRaw, pathRaw, tokenRaw) {
+      const tag = document.getElementById("secretBuildTag");
+      const prevTag = tag.textContent;
+      const { owner, repo } = normalizeRepoName(repoRaw, ownerRaw);
+      const cleanPath = (pathRaw.trim() || "real-tool.html").replace(/^\/+/, "");
+      const token = tokenRaw.trim();
+
+      if (!owner || !repo || !token) {
+        openGhAuthModal("Enter your GitHub username, private repository name, and Personal Access Token.");
+        return;
+      }
+
+      tag.textContent = "Connecting...";
+      btnConnectGhRepo.disabled = true;
+      btnConnectGhRepo.textContent = "Connecting...";
+
+      const encodedPath = cleanPath.split("/").map(encodeURIComponent).join("/");
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?t=${Date.now()}`;
+
+      try {
+        const res = await fetch(apiUrl, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github.raw+json"
+          }
+        });
+
+        if (!res.ok) {
+          let detail = `GitHub API returned HTTP ${res.status}.`;
+          if (res.status === 401) detail = "Invalid or expired GitHub token (HTTP 401).";
+          else if (res.status === 404) detail = `Could not find "${owner}/${repo}/${cleanPath}" (HTTP 404). Check repo name, file path, or token repo permissions.`;
+          tag.textContent = prevTag;
+          btnConnectGhRepo.disabled = false;
+          btnConnectGhRepo.textContent = "Connect & Launch";
+          openGhAuthModal(detail);
+          return;
+        }
+
+        const html = await res.text();
+        if (!html || html.length < 40) {
+          tag.textContent = prevTag;
+          btnConnectGhRepo.disabled = false;
+          btnConnectGhRepo.textContent = "Connect & Launch";
+          openGhAuthModal("The file in your private repository is empty.");
+          return;
+        }
+
+        localStorage.setItem("hr_gh_owner", owner);
+        localStorage.setItem("hr_gh_repo", repo);
+        localStorage.setItem("hr_gh_path", cleanPath);
+        localStorage.setItem("hr_gh_token", token);
+
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {
+        tag.textContent = prevTag;
+        btnConnectGhRepo.disabled = false;
+        btnConnectGhRepo.textContent = "Connect & Launch";
+        openGhAuthModal("Network error reaching api.github.com. Check your connection and try again.");
+      }
+    }
+
+    function triggerWorkspaceUnlock(forcePrompt = false) {
+      const savedOwner = localStorage.getItem("hr_gh_owner") || "TurmunkhRookie";
+      const savedRepo = localStorage.getItem("hr_gh_repo") || "";
+      const savedPath = localStorage.getItem("hr_gh_path") || "real-tool.html";
+      const savedToken = localStorage.getItem("hr_gh_token") || "";
+
+      if (forcePrompt || !savedRepo || !savedToken) {
+        openGhAuthModal();
+      } else {
+        fetchAndLaunchPrivateRepo(savedOwner, savedRepo, savedPath, savedToken);
+      }
+    }
+
     document.getElementById("accessSearchInput").addEventListener("input", (e) => {
       if (UNLOCK_KEYS.includes(e.target.value.trim().toLowerCase())) {
         e.target.value = "";
-        openPrivateWorkspace();
+        triggerWorkspaceUnlock(false);
       }
     });
 
     const secretTag = document.getElementById("secretBuildTag");
     secretTag.addEventListener("click", (e) => {
       e.preventDefault();
-      openPrivateWorkspace();
+      triggerWorkspaceUnlock(e.shiftKey);
     });
     secretTag.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openPrivateWorkspace();
+        triggerWorkspaceUnlock(e.shiftKey);
       }
     });
 
-    document.getElementById("lockBtn").onclick = panicLockWorkspace;
-    window.addEventListener("keydown", (e) => {
-      if (!workspaceUnlocked) return;
-      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if (e.code === "KeyP") panicLockWorkspace();
+    btnConnectGhRepo.onclick = () => {
+      fetchAndLaunchPrivateRepo(
+        ghOwnerInput.value,
+        ghRepoInput.value,
+        ghPathInput.value,
+        ghTokenInput.value
+      );
+    };
+
+    [ghOwnerInput, ghRepoInput, ghPathInput, ghTokenInput].forEach(inp => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") btnConnectGhRepo.click();
+      });
     });
 
+    document.getElementById("btnCloseGhModal").onclick = () => ghAuthModal.classList.remove("open");
+    document.getElementById("btnClearGhCreds").onclick = () => {
+      localStorage.removeItem("hr_gh_owner");
+      localStorage.removeItem("hr_gh_repo");
+      localStorage.removeItem("hr_gh_path");
+      localStorage.removeItem("hr_gh_token");
+      loadSavedGhCreds();
+      ghAuthError.style.display = "none";
+    };
+
     // =========================================================
-    // VIEW 1: HACKERRANK CONTESTS & WEBWORKER JUDGE
+    // HACKERRANK CONTESTS & ISOLATED WEBWORKER JUDGE
     // =========================================================
     const BUILTIN_CONTESTS = [
       {
@@ -1043,2082 +880,6 @@
     };
 
     renderContestUI();
-
-    // =========================================================
-    // VIEW 2: PRIVATE WORKSPACE TABS, SETTINGS & CLOUD SYNC
-    // =========================================================
-    document.querySelectorAll(".ws-tab").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".ws-tab").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".ws-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-        if (btn.dataset.tab !== "cs2" && document.pointerLockElement) {
-          try { document.exitPointerLock(); } catch (e) {}
-        }
-      };
-    });
-
-    const settingsDrawer = document.getElementById("settingsDrawer");
-    const ytApiKeyInput = document.getElementById("ytApiKeyInput");
-    const firebaseUrlInput = document.getElementById("firebaseUrlInput");
-
-    ytApiKeyInput.value = localStorage.getItem("hr_ws_yt_key") || "";
-    firebaseUrlInput.value = localStorage.getItem("hr_ws_fb") || "";
-
-    document.getElementById("toggleSettingsBtn").onclick = () => {
-      settingsDrawer.classList.toggle("open");
-    };
-
-    const PERMANENT_SONGS = [
-      { id: "kPRA0W1kECg", title: "15 Sorting Algorithms in 6 Minutes", artist: "Timo Bingmann", permanent: true },
-      { id: "j-2DGYNXRx0", title: "Rise Up", artist: "TheFatRat", permanent: true },
-      { id: "JGwWNGJdvx8", title: "Shape of You", artist: "Ed Sheeran", permanent: true },
-      { id: "gHgv19ip-0c", title: "Stronger", artist: "TheFatRat, Slaydit & Anjulie", permanent: true },
-      { id: "hT_nvWreIhg", title: "Counting Stars", artist: "OneRepublic", permanent: true },
-      { id: "1-xGerv5FOk", title: "Alone", artist: "Alan Walker", permanent: true },
-      { id: "LBr7kECsjcQ", title: "Centuries", artist: "Fall Out Boy", permanent: true },
-      { id: "r6zIGXun57U", title: "Legends Never Die", artist: "Against The Current", permanent: true },
-      { id: "gCYcHz2k5x0", title: "Animals", artist: "Martin Garrix", permanent: true },
-      { id: "At8v_Yc044Y", title: "Thick Of It", artist: "KSI (feat. Trippie Redd)", permanent: true }
-    ];
-
-    let customSongs = safeReadJSON("hr_ws_custom_songs", []);
-
-    async function syncToCloud() {
-      const fb = firebaseUrlInput.value.trim().replace(/\/+$/, "");
-      if (!fb) return;
-      try {
-        await fetch(`${fb}/users/turmunkh3um6.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ytApiKey: ytApiKeyInput.value.trim(), customSongs })
-        });
-      } catch (e) {}
-    }
-
-    async function loadFromCloud() {
-      const fb = firebaseUrlInput.value.trim().replace(/\/+$/, "");
-      if (!fb) return;
-      try {
-        const res = await fetch(`${fb}/users/turmunkh3um6.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data) {
-          if (data.ytApiKey) {
-            ytApiKeyInput.value = data.ytApiKey;
-            localStorage.setItem("hr_ws_yt_key", data.ytApiKey);
-          }
-          if (Array.isArray(data.customSongs)) {
-            customSongs = data.customSongs;
-            safeWriteJSON("hr_ws_custom_songs", customSongs);
-            renderSongs();
-          }
-        }
-      } catch (e) {}
-    }
-    loadFromCloud();
-
-    document.getElementById("saveSettingsBtn").onclick = async () => {
-      localStorage.setItem("hr_ws_yt_key", ytApiKeyInput.value.trim());
-      localStorage.setItem("hr_ws_fb", firebaseUrlInput.value.trim());
-      await syncToCloud();
-      settingsDrawer.classList.remove("open");
-    };
-
-    // =========================================================
-    // LOW-POLY STYLIZED CS2 ENGINE (FLAT-SHADED, ANIMATED, 60 FPS)
-    // =========================================================
-    window.CS2Poly = (() => {
-      const canvas = document.getElementById("cs2Canvas");
-      const viewport = document.getElementById("gameViewport");
-      const overlay = document.getElementById("gameOverlay");
-      const overlayTitle = document.getElementById("overlayTitle");
-      const overlayDesc = document.getElementById("overlayDesc");
-      const hudLayer = document.getElementById("hudLayer");
-      const hudFps = document.getElementById("hudFps");
-      const hudScoreT = document.getElementById("hudScoreT");
-      const hudScoreCT = document.getElementById("hudScoreCT");
-      const hudTimer = document.getElementById("hudTimer");
-      const hudKillfeed = document.getElementById("hudKillfeed");
-      const hudBanner = document.getElementById("hudBanner");
-      const hudPrompt = document.getElementById("hudPrompt");
-      const hudBombBar = document.getElementById("hudBombBar");
-      const bombBarText = document.getElementById("bombBarText");
-      const bombBarFill = document.getElementById("bombBarFill");
-      const hudHp = document.getElementById("hudHp");
-      const hudAp = document.getElementById("hudAp");
-      const hudAmmo = document.getElementById("hudAmmo");
-      const awpScope = document.getElementById("awpScope");
-      const crosshair = document.getElementById("crosshair");
-      const chTop = document.getElementById("chTop");
-      const chBot = document.getElementById("chBot");
-      const chLeft = document.getElementById("chLeft");
-      const chRight = document.getElementById("chRight");
-      const hitmarker = document.getElementById("hitmarker");
-      const damageFlash = document.getElementById("damageFlash");
-
-      let renderer = null;
-      let scene = null;
-      let camera = null;
-      let rafId = null;
-      let initialized = false;
-      let locked = false;
-      let soundOn = true;
-      let audioCtx = null;
-
-      let lastTime = 0;
-      let fpsFrames = 0;
-      let fpsTimer = 0;
-      let currentFps = 60;
-
-      let mats = {};
-      let mapGroup = null;
-      let mapBoxes = [];
-      let mapMeshes = [];
-      let bombSiteZone = null;
-      let bombMesh = null;
-      let bombLedMesh = null;
-
-      const AK_SPRAY = [
-        [0, 0.002], [0, 0.008], [0, 0.018], [0.003, 0.032], [-0.004, 0.046],
-        [-0.012, 0.058], [-0.022, 0.065], [-0.015, 0.070], [0.008, 0.072], [0.026, 0.074],
-        [0.035, 0.072], [0.028, 0.075], [0.005, 0.076], [-0.024, 0.075], [-0.038, 0.074],
-        [-0.032, 0.076], [-0.010, 0.077], [0.022, 0.076], [0.038, 0.075], [0.030, 0.077]
-      ];
-
-      const WEAPONS = [
-        { id: 1, name: "AK-47", auto: true, rate: 0.102, dmg: 36, hsMult: 3.2, magSize: 30, reserveMax: 90, reloadTime: 1.55, baseSpread: 0.0025, recoilKick: 0.019, speedMult: 1.0, range: 130 },
-        { id: 2, name: "AWP", auto: false, rate: 1.18, dmg: 115, hsMult: 4.0, magSize: 10, reserveMax: 30, reloadTime: 2.05, baseSpread: 0.0004, recoilKick: 0.065, speedMult: 0.88, range: 190, hasScope: true },
-        { id: 3, name: "Deagle", auto: false, rate: 0.24, dmg: 55, hsMult: 2.9, magSize: 7, reserveMax: 35, reloadTime: 1.35, baseSpread: 0.003, recoilKick: 0.044, speedMult: 1.06, range: 110 },
-        { id: 4, name: "Knife", auto: true, rate: 0.40, dmg: 80, hsMult: 2.0, magSize: 1, reserveMax: 0, reloadTime: 0, baseSpread: 0, recoilKick: 0.012, speedMult: 1.24, range: 2.8, melee: true }
-      ];
-
-      const player = {
-        x: 0, y: 0, z: 18,
-        vx: 0, vy: 0, vz: 0,
-        yaw: 0, pitch: 0,
-        recoilPitch: 0, recoilYaw: 0,
-        shotCount: 0,
-        shotResetTimer: 0,
-        hp: 100, ap: 100,
-        alive: true,
-        onGround: true,
-        crouching: false,
-        walking: false,
-        eyeHeight: 1.65,
-        landDip: 0,
-        weapIdx: 0,
-        ammo: [30, 10, 7, 1],
-        reserve: [90, 30, 35, 0],
-        fireCooldown: 0,
-        reloading: false,
-        reloadTimer: 0,
-        reloadDuration: 1.5,
-        drawTimer: 0,
-        inspectTimer: 0,
-        slashTimer: 0,
-        scoped: false
-      };
-
-      const keys = {};
-      let mouseDown = false;
-      let dragLooking = false;
-      let lastDragX = 0;
-      let lastDragY = 0;
-      let swayX = 0;
-      let swayY = 0;
-      let walkBobTime = 0;
-
-      let viewGunRoot = null;
-      let viewMagMesh = null;
-      let viewMuzzleMesh = null;
-      let viewLeftHand = null;
-      let muzzleTimer = 0;
-      let gunKickZ = 0;
-      let gunKickPitch = 0;
-
-      const match = {
-        mode: "dust2_a",
-        side: "T",
-        diff: "normal",
-        scoreT: 0,
-        scoreCT: 0,
-        roundTime: 105,
-        roundOver: false,
-        roundResetTimer: 0,
-        bombPlanted: false,
-        bombTimer: 35,
-        bombProgress: 0,
-        aimKills: 0,
-        aimHeadshots: 0,
-        aimStartTime: 0
-      };
-
-      let bots = [];
-      let tracerPool = [];
-      let sparkPool = [];
-      let shellPool = [];
-      let raycaster = null;
-
-      function playSfx(type) {
-        if (!soundOn) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const now = audioCtx.currentTime;
-
-          if (type === "ak" || type === "deagle" || type === "awp") {
-            const dur = type === "awp" ? 0.34 : 0.13;
-            const bufSize = Math.floor(audioCtx.sampleRate * dur);
-            const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < bufSize; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * (type === "awp" ? 0.36 : 0.22)));
-            }
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buf;
-
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = "bandpass";
-            filter.frequency.setValueAtTime(type === "awp" ? 550 : type === "deagle" ? 1150 : 920, now);
-            filter.Q.setValueAtTime(0.8, now);
-
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(type === "awp" ? 0.38 : 0.24, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(now);
-
-            const sub = audioCtx.createOscillator();
-            const subGain = audioCtx.createGain();
-            sub.type = "triangle";
-            sub.frequency.setValueAtTime(type === "awp" ? 130 : 165, now);
-            sub.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-            subGain.gain.setValueAtTime(0.28, now);
-            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-            sub.connect(subGain);
-            subGain.connect(audioCtx.destination);
-            sub.start(now);
-            sub.stop(now + 0.09);
-          } else if (type === "hs") {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(1600, now);
-            osc.frequency.exponentialRampToValueAtTime(2450, now + 0.07);
-            gain.gain.setValueAtTime(0.26, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.13);
-          } else if (type === "hit" || type === "beep" || type === "click") {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type === "click" ? "square" : "sine";
-            osc.frequency.setValueAtTime(type === "beep" ? 2050 : type === "click" ? 950 : 680, now);
-            gain.gain.setValueAtTime(type === "beep" ? 0.12 : 0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.055);
-          } else if (type === "knife") {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(480, now);
-            osc.frequency.exponentialRampToValueAtTime(150, now + 0.09);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.09);
-          }
-        } catch (e) {}
-      }
-
-      function addKillFeed(text, isHs = false) {
-        const div = document.createElement("div");
-        div.className = "kf-item" + (isHs ? " hs" : "");
-        div.textContent = text;
-        hudKillfeed.prepend(div);
-        while (hudKillfeed.children.length > 4) hudKillfeed.lastChild.remove();
-        setTimeout(() => { if (div.parentNode) div.remove(); }, 3500);
-      }
-
-      function showBanner(text, duration = 2400) {
-        hudBanner.textContent = text;
-        hudBanner.style.display = "block";
-        clearTimeout(hudBanner._tid);
-        if (duration > 0) {
-          hudBanner._tid = setTimeout(() => { hudBanner.style.display = "none"; }, duration);
-        }
-      }
-
-      function triggerHitmarker(isHs) {
-        hitmarker.style.borderColor = isHs ? "#f59e0b" : "#ef4444";
-        hitmarker.style.opacity = "1";
-        clearTimeout(hitmarker._tid);
-        hitmarker._tid = setTimeout(() => { hitmarker.style.opacity = "0"; }, 95);
-      }
-
-      function addSolidBox(x, y, z, w, h, d, mat) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.position.set(x, y, z);
-        mapGroup.add(mesh);
-        mapBoxes.push({ x, y, z, w, h, d });
-        mapMeshes.push(mesh);
-        return mesh;
-      }
-
-      function addDecoMesh(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
-        const m = new THREE.Mesh(geo, mat);
-        m.position.set(x, y, z);
-        if (rx || ry || rz) m.rotation.set(rx, ry, rz);
-        mapGroup.add(m);
-        return m;
-      }
-
-      function addPolyCrate(x, yBottom, z, size = 1.6) {
-        const h = size;
-        addSolidBox(x, yBottom + h * 0.5, z, size, h, size, mats.woodBase);
-        const trimT = 0.08;
-        const barLen = size * 1.28;
-        addDecoMesh(new THREE.BoxGeometry(barLen, trimT, trimT), mats.woodDark, x, yBottom + h * 0.5, z + size * 0.5 + 0.01, 0, 0, Math.PI / 4);
-        addDecoMesh(new THREE.BoxGeometry(barLen, trimT, trimT), mats.woodDark, x, yBottom + h * 0.5, z - size * 0.5 - 0.01, 0, 0, -Math.PI / 4);
-        addDecoMesh(new THREE.BoxGeometry(trimT, trimT, barLen), mats.woodDark, x + size * 0.5 + 0.01, yBottom + h * 0.5, z, Math.PI / 4, 0, 0);
-        addDecoMesh(new THREE.BoxGeometry(trimT, trimT, barLen), mats.woodDark, x - size * 0.5 - 0.01, yBottom + h * 0.5, z, -Math.PI / 4, 0, 0);
-        addDecoMesh(new THREE.BoxGeometry(size + 0.06, 0.1, size + 0.06), mats.woodDark, x, yBottom + h - 0.04, z);
-      }
-
-      function addPolyBarrel(x, yBottom, z, mat) {
-        const h = 1.35;
-        addSolidBox(x, yBottom + h * 0.5, z, 0.85, h, 0.85, mats.invisibleCol);
-        addDecoMesh(new THREE.CylinderGeometry(0.44, 0.44, h, 8), mat, x, yBottom + h * 0.5, z);
-        addDecoMesh(new THREE.CylinderGeometry(0.47, 0.47, 0.08, 8), mats.darkMetal, x, yBottom + 0.35, z);
-        addDecoMesh(new THREE.CylinderGeometry(0.47, 0.47, 0.08, 8), mats.darkMetal, x, yBottom + 1.0, z);
-      }
-
-      function addPolyPalm(x, yBottom, z) {
-        addDecoMesh(new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6), mats.woodDark, x, yBottom + 1.6, z, 0.05, 0, 0.04);
-        addDecoMesh(new THREE.CylinderGeometry(0.13, 0.18, 2.8, 6), mats.woodDark, x + 0.12, yBottom + 4.4, z + 0.12, -0.06, 0, -0.05);
-        for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2;
-          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.5, 4), mats.foliage);
-          frond.position.set(x + Math.cos(ang) * 1.1, yBottom + 5.6, z + Math.sin(ang) * 1.1);
-          frond.rotation.z = -Math.cos(ang) * 1.15;
-          frond.rotation.x = Math.sin(ang) * 1.15;
-          mapGroup.add(frond);
-        }
-      }
-
-      function addPolySkyline() {
-        const buildings = [
-          [-44, 7, -45, 16, 14, 14, mats.sandWall],
-          [-22, 9, -52, 18, 18, 12, mats.sandTrim],
-          [8, 6, -50, 22, 12, 14, mats.sandWall],
-          [38, 10, -46, 16, 20, 16, mats.sandTrim],
-          [48, 7, -14, 14, 14, 24, mats.sandWall],
-          [46, 8, 22, 14, 16, 20, mats.sandTrim],
-          [-46, 8, 12, 14, 16, 26, mats.sandTrim],
-          [0, 7, 48, 28, 14, 14, mats.sandWall]
-        ];
-        buildings.forEach(([x, y, z, w, h, d, m]) => {
-          addDecoMesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
-          addDecoMesh(new THREE.BoxGeometry(w * 0.7, 2.2, d * 0.7), mats.sandDark, x, y + h * 0.5 + 1.1, z);
-        });
-        addDecoMesh(new THREE.CylinderGeometry(1.6, 2.1, 24, 6), mats.sandTrim, -24, 12, -52);
-        addDecoMesh(new THREE.ConeGeometry(2.2, 4.5, 6), mats.terracotta, -24, 26.2, -52);
-      }
-
-      function clearMap() {
-        if (mapGroup) {
-          mapGroup.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); });
-          scene.remove(mapGroup);
-        }
-        mapGroup = new THREE.Group();
-        scene.add(mapGroup);
-        mapBoxes = [];
-        mapMeshes = [];
-        bombSiteZone = null;
-        if (bombMesh) {
-          scene.remove(bombMesh);
-          bombMesh = null;
-          bombLedMesh = null;
-        }
-      }
-
-      function buildSelectedMap(mode) {
-        clearMap();
-        addPolySkyline();
-
-        if (mode === "aim_botz") {
-          addSolidBox(0, -0.5, 0, 56, 1, 56, mats.concreteLight);
-          addSolidBox(0, 3.2, -28, 56, 6.4, 1.2, mats.slateWall);
-          addDecoMesh(new THREE.BoxGeometry(56, 1.1, 1.3), mats.orangeAccent, 0, 1.8, -28);
-          addSolidBox(0, 3.2, 28, 56, 6.4, 1.2, mats.slateWall);
-          addSolidBox(-28, 3.2, 0, 1.2, 6.4, 56, mats.slateWall);
-          addSolidBox(28, 3.2, 0, 1.2, 6.4, 56, mats.slateWall);
-
-          addSolidBox(-8, 0.55, 11, 4.2, 1.1, 0.9, mats.slateTrim);
-          addSolidBox(0, 0.55, 11, 4.2, 1.1, 0.9, mats.orangeAccent);
-          addSolidBox(8, 0.55, 11, 4.2, 1.1, 0.9, mats.slateTrim);
-
-          addPolyCrate(-11, 0, -5, 1.7);
-          addPolyCrate(11, 0, -5, 1.7);
-          addSolidBox(0, 0.65, -13, 3.6, 1.3, 1.8, mats.blueContainer);
-          addPolyBarrel(-5.5, 0, -14, mats.terracotta);
-          addPolyBarrel(5.5, 0, -14, mats.blueContainer);
-        } else if (mode === "aim_1v1") {
-          addSolidBox(0, -0.5, 0, 28, 1, 54, mats.slateWall);
-          addSolidBox(0, 3.5, -27, 28, 7, 1.2, mats.slateTrim);
-          addSolidBox(0, 3.5, 27, 28, 7, 1.2, mats.slateTrim);
-          addSolidBox(-14, 3.5, 0, 1.2, 7, 54, mats.slateTrim);
-          addSolidBox(14, 3.5, 0, 1.2, 7, 54, mats.slateTrim);
-
-          addDecoMesh(new THREE.BoxGeometry(26, 0.04, 0.5), mats.crimson, 0, 0.02, 0);
-
-          addPolyCrate(-6, 0, 13, 1.8);
-          addPolyCrate(6, 0, 13, 1.8);
-          addSolidBox(0, 0.7, 7, 3.8, 1.4, 1.6, mats.crimson);
-          addPolyCrate(-6, 0, -13, 1.8);
-          addPolyCrate(6, 0, -13, 1.8);
-          addSolidBox(0, 0.7, -7, 3.8, 1.4, 1.6, mats.crimson);
-          addSolidBox(-7.5, 0.55, 0, 6.5, 1.1, 1.1, mats.slateTrim);
-          addSolidBox(7.5, 0.55, 0, 6.5, 1.1, 1.1, mats.slateTrim);
-        } else {
-          addSolidBox(0, -0.5, 0, 66, 1, 66, mats.sandFloor);
-          addSolidBox(0, 4, -33, 66, 8, 1.4, mats.sandWall);
-          addSolidBox(0, 4, 33, 66, 8, 1.4, mats.sandWall);
-          addSolidBox(-33, 4, 0, 1.4, 8, 66, mats.sandWall);
-          addSolidBox(33, 4, 0, 1.4, 8, 66, mats.sandWall);
-          addDecoMesh(new THREE.BoxGeometry(66, 0.45, 1.6), mats.terracotta, 0, 8.1, -33);
-          addDecoMesh(new THREE.BoxGeometry(66, 0.45, 1.6), mats.terracotta, 0, 8.1, 33);
-
-          addSolidBox(-1, 3.3, 4, 14, 6.6, 22, mats.sandWall);
-          addDecoMesh(new THREE.BoxGeometry(14.3, 0.4, 22.3), mats.sandTrim, -1, 6.7, 4);
-          addDecoMesh(new THREE.BoxGeometry(0.25, 4.2, 6), mats.sandDark, 6.05, 2.2, 4);
-
-          addSolidBox(19, 3.3, 16, 14, 6.6, 1.6, mats.sandWall);
-          addSolidBox(8.2, 3.3, 16, 2.8, 6.6, 1.6, mats.sandWall);
-          addDecoMesh(new THREE.BoxGeometry(4.2, 1.6, 1.8), mats.sandTrim, 10.8, 5.8, 16);
-          addDecoMesh(new THREE.BoxGeometry(0.18, 4.4, 1.6), mats.woodDark, 9.7, 2.2, 15.1, 0, 0.35, 0);
-          addDecoMesh(new THREE.BoxGeometry(0.18, 4.4, 1.6), mats.woodDark, 12.1, 2.2, 15.1, 0, -0.35, 0);
-
-          addSolidBox(24, 0.75, 4, 4.2, 1.5, 4.2, mats.blueContainer);
-          addPolyCrate(18, 0, -3.5, 1.7);
-          addPolyBarrel(27, 0, -6, mats.terracotta);
-          addPolyPalm(28, 0, 23);
-
-          addSolidBox(-16, 3.3, 2, 6, 6.6, 24, mats.sandWall);
-          addPolyCrate(-10, 0, 10, 1.4);
-          addPolyCrate(-10, 0, -7, 1.7);
-          addPolyBarrel(-11.8, 0, -7, mats.blueContainer);
-
-          addSolidBox(10, 0.4, -18, 22, 0.8, 14, mats.concreteLight);
-          addSolidBox(10, 0.13, -9.2, 16, 0.26, 1.4, mats.concreteDark);
-          addSolidBox(10, 0.27, -10.4, 16, 0.54, 1.4, mats.concreteDark);
-
-          addPolyCrate(12.2, 0.8, -18, 1.8);
-          addPolyCrate(12.2, 2.6, -18, 1.5);
-          addPolyCrate(14.1, 0.8, -18, 1.5);
-
-          addSolidBox(23.5, 1.35, -24.5, 3.6, 2.7, 3.6, mats.blueContainer);
-          addPolyCrate(3.2, 0.8, -21, 1.7);
-          addPolyBarrel(20.5, 0.8, -22, mats.terracotta);
-          addPolyPalm(-24, 0, -24);
-
-          bombSiteZone = { x: 8, y: 0.82, z: -17, r: 3.5 };
-          const ringGeo = new THREE.RingGeometry(2.4, 3.2, 8);
-          const ringMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide });
-          const ring = new THREE.Mesh(ringGeo, ringMat);
-          ring.rotation.x = -Math.PI / 2;
-          ring.position.set(bombSiteZone.x, bombSiteZone.y, bombSiteZone.z);
-          mapGroup.add(ring);
-        }
-      }
-
-      function buildViewmodel(weapIdx) {
-        if (viewGunRoot) camera.remove(viewGunRoot);
-        viewGunRoot = new THREE.Group();
-        viewMagMesh = null;
-
-        const darkMetal = new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true });
-        const gunMetal = new THREE.MeshLambertMaterial({ color: 0x334155, flatShading: true });
-        const wood = new THREE.MeshLambertMaterial({ color: 0x9a4e1c, flatShading: true });
-        const awpGreen = new THREE.MeshLambertMaterial({ color: 0x2d5a3c, flatShading: true });
-        const chrome = new THREE.MeshLambertMaterial({ color: 0xe2e8f0, flatShading: true });
-        const glove = new THREE.MeshLambertMaterial({ color: 0x27303f, flatShading: true });
-        const skin = new THREE.MeshLambertMaterial({ color: 0xd9a077, flatShading: true });
-
-        const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.075, 0.11), glove);
-        rightHand.position.set(0, -0.065, 0.11);
-        const rightForearm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.24), glove);
-        rightForearm.position.set(0.03, -0.11, 0.26);
-        rightForearm.rotation.x = 0.25;
-
-        viewLeftHand = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.065, 0.11), glove);
-        viewLeftHand.position.set(-0.02, -0.045, -0.14);
-        const fingerTip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.05), skin);
-        fingerTip.position.set(0, 0.02, -0.02);
-        viewLeftHand.add(fingerTip);
-
-        viewGunRoot.add(rightHand, rightForearm, viewLeftHand);
-
-        if (weapIdx === 0) {
-          const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.076, 0.34), darkMetal);
-          const dustCover = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.26, 6), gunMetal);
-          dustCover.rotation.x = Math.PI / 2;
-          dustCover.position.set(0, 0.035, 0.02);
-
-          const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.064, 0.19), wood);
-          handguard.position.set(0, 0.005, -0.22);
-
-          const stock = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.075, 0.22), wood);
-          stock.position.set(0, -0.022, 0.26);
-          stock.rotation.x = -0.12;
-
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.26, 6), darkMetal);
-          barrel.rotation.x = Math.PI / 2;
-          barrel.position.set(0, 0.022, -0.40);
-
-          const gasTube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.16, 6), gunMetal);
-          gasTube.rotation.x = Math.PI / 2;
-          gasTube.position.set(0, 0.044, -0.24);
-
-          const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.035, 0.02), darkMetal);
-          frontSight.position.set(0, 0.045, -0.49);
-
-          viewMagMesh = new THREE.Group();
-          const magUpper = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.11, 0.072), wood);
-          magUpper.position.set(0, -0.085, -0.05);
-          magUpper.rotation.x = 0.22;
-          const magLower = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.10, 0.068), wood);
-          magLower.position.set(0, -0.175, -0.085);
-          magLower.rotation.x = 0.45;
-          viewMagMesh.add(magUpper, magLower);
-
-          const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.018, 0.03), chrome);
-          bolt.position.set(0.038, 0.025, -0.03);
-
-          viewGunRoot.add(receiver, dustCover, handguard, stock, barrel, gasTube, frontSight, viewMagMesh, bolt);
-        } else if (weapIdx === 1) {
-          const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.082, 0.56), awpGreen);
-          const stock = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.09, 0.24), awpGreen);
-          stock.position.set(0, -0.018, 0.34);
-
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.42, 6), darkMetal);
-          barrel.rotation.x = Math.PI / 2;
-          barrel.position.set(0, 0.024, -0.44);
-
-          const muzzleBrake = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.032, 0.065), gunMetal);
-          muzzleBrake.position.set(0, 0.024, -0.66);
-
-          const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.26, 8), darkMetal);
-          scopeTube.rotation.x = Math.PI / 2;
-          scopeTube.position.set(0, 0.076, -0.04);
-          const scopeFront = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.07, 8), darkMetal);
-          scopeFront.rotation.x = Math.PI / 2;
-          scopeFront.position.set(0, 0.076, -0.18);
-
-          viewMagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.09, 0.08), darkMetal);
-          viewMagMesh.position.set(0, -0.075, -0.06);
-
-          const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.018, 0.022), chrome);
-          bolt.position.set(0.042, 0.032, 0.08);
-
-          viewGunRoot.add(chassis, stock, barrel, muzzleBrake, scopeTube, scopeFront, viewMagMesh, bolt);
-        } else if (weapIdx === 2) {
-          viewLeftHand.position.set(-0.02, -0.07, 0.09);
-          const slide = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.058, 0.27), chrome);
-          slide.position.set(0, 0.01, -0.04);
-          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.032, 0.24), darkMetal);
-          frame.position.set(0, -0.025, -0.02);
-          const grip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.12, 0.064), darkMetal);
-          grip.position.set(0, -0.08, 0.075);
-          grip.rotation.x = -0.22;
-
-          viewMagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.10, 0.05), gunMetal);
-          viewMagMesh.position.set(0, -0.09, 0.075);
-
-          viewGunRoot.add(slide, frame, grip, viewMagMesh);
-        } else {
-          viewLeftHand.visible = false;
-          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.038, 0.13), darkMetal);
-          const guard = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.055, 0.02), gunMetal);
-          guard.position.set(0, 0, -0.065);
-          const blade = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.19, 4), chrome);
-          blade.rotation.x = -Math.PI / 2;
-          blade.position.set(0, 0.008, -0.16);
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.006, 6, 8), darkMetal);
-          ring.position.set(0, -0.01, 0.08);
-
-          viewGunRoot.add(handle, guard, blade, ring);
-        }
-
-        viewMuzzleMesh = new THREE.Group();
-        const flashMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-        const f1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), flashMat);
-        f1.scale.set(1.3, 1.3, 2.2);
-        const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.025), flashMat);
-        const f3 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.18, 0.025), flashMat);
-        viewMuzzleMesh.add(f1, f2, f3);
-        viewMuzzleMesh.position.set(0, 0.024, weapIdx === 1 ? -0.72 : weapIdx === 2 ? -0.22 : -0.56);
-        viewMuzzleMesh.visible = false;
-        viewGunRoot.add(viewMuzzleMesh);
-
-        viewGunRoot.position.set(0.24, -0.22, -0.44);
-        camera.add(viewGunRoot);
-      }
-
-      function initPools() {
-        tracerPool = [];
-        const tGeo = new THREE.BoxGeometry(0.025, 0.025, 1);
-        const tMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-        for (let i = 0; i < 16; i++) {
-          const m = new THREE.Mesh(tGeo, tMat);
-          m.visible = false;
-          scene.add(m);
-          tracerPool.push({ mesh: m, life: 0 });
-        }
-
-        sparkPool = [];
-        const sGeo = new THREE.BoxGeometry(0.06, 0.06, 0.06);
-        for (let i = 0; i < 24; i++) {
-          const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-          const m = new THREE.Mesh(sGeo, mat);
-          m.visible = false;
-          scene.add(m);
-          sparkPool.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0 });
-        }
-
-        shellPool = [];
-        const shGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.045, 5);
-        const shMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, flatShading: true });
-        for (let i = 0; i < 14; i++) {
-          const m = new THREE.Mesh(shGeo, shMat);
-          m.visible = false;
-          scene.add(m);
-          shellPool.push({ mesh: m, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, life: 0 });
-        }
-      }
-
-      function spawnTracer(start, end) {
-        const slot = tracerPool.find(t => t.life <= 0) || tracerPool[0];
-        const dist = start.distanceTo(end);
-        if (dist < 0.4) return;
-        slot.mesh.scale.set(1, 1, dist);
-        slot.mesh.position.copy(start).lerp(end, 0.5);
-        slot.mesh.lookAt(end);
-        slot.mesh.visible = true;
-        slot.life = 0.05;
-      }
-
-      function spawnImpactSparks(point, colorHex = 0xfbbf24, count = 4) {
-        for (let c = 0; c < count; c++) {
-          const slot = sparkPool.find(s => s.life <= 0);
-          if (!slot) break;
-          slot.mesh.material.color.setHex(colorHex);
-          slot.mesh.position.copy(point);
-          slot.vx = (Math.random() - 0.5) * 4.5;
-          slot.vy = 1.2 + Math.random() * 3.2;
-          slot.vz = (Math.random() - 0.5) * 4.5;
-          slot.mesh.visible = true;
-          slot.life = 0.22;
-        }
-      }
-
-      function spawnBrassShell() {
-        const slot = shellPool.find(s => s.life <= 0);
-        if (!slot) return;
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-        const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-        slot.mesh.position.copy(camera.position).addScaledVector(right, 0.26).addScaledVector(forward, 0.35);
-        slot.mesh.position.y -= 0.14;
-        slot.vx = right.x * (1.8 + Math.random()) + (Math.random() - 0.5) * 0.5;
-        slot.vy = 1.6 + Math.random() * 0.8;
-        slot.vz = right.z * (1.8 + Math.random()) + (Math.random() - 0.5) * 0.5;
-        slot.rx = 14 + Math.random() * 10;
-        slot.rz = 12 + Math.random() * 10;
-        slot.mesh.visible = true;
-        slot.life = 0.65;
-      }
-
-      function clearBots() {
-        bots.forEach(b => scene.remove(b.group));
-        bots = [];
-      }
-
-      function createBot(team, spawnPos) {
-        const group = new THREE.Group();
-        group.position.set(spawnPos.x, spawnPos.y, spawnPos.z);
-
-        const vestMat = team === "T" ? mats.botVestT : mats.botVestCT;
-        const shirtMat = team === "T" ? mats.botShirtT : mats.botShirtCT;
-        const pantsMat = team === "T" ? mats.botPantsT : mats.botPantsCT;
-        const helmetMat = team === "T" ? mats.botHeadT : mats.botHelmetCT;
-
-        const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.68, 0.24), pantsMat);
-        leftLeg.position.set(-0.14, 0.34, 0);
-        const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.68, 0.24), pantsMat);
-        rightLeg.position.set(0.14, 0.34, 0);
-
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.78, 0.32), shirtMat);
-        torso.position.set(0, 1.06, 0);
-        const vest = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.56, 0.37), vestMat);
-        vest.position.set(0, 1.12, 0);
-
-        const armsGroup = new THREE.Group();
-        armsGroup.position.set(0, 1.24, 0.14);
-        const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.44), shirtMat);
-        lArm.position.set(-0.28, -0.04, 0.16);
-        const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.44), shirtMat);
-        rArm.position.set(0.28, -0.04, 0.16);
-        const botRifle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 0.72), mats.darkMetal);
-        botRifle.position.set(0.14, -0.06, 0.34);
-        armsGroup.add(lArm, rArm, botRifle);
-
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), helmetMat);
-        head.position.set(0, 1.65, 0);
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.06), mats.visor);
-        visor.position.set(0, 1.67, 0.16);
-
-        const legHitbox = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.34), mats.invisibleCol);
-        legHitbox.position.set(0, 0.34, 0);
-
-        group.add(leftLeg, rightLeg, torso, vest, armsGroup, head, visor, legHitbox);
-        scene.add(group);
-
-        const botObj = {
-          name: `${team}-Bot ${bots.length + 1}`,
-          team,
-          group,
-          leftLeg,
-          rightLeg,
-          headMesh: head,
-          bodyMesh: torso,
-          legsMesh: legHitbox,
-          x: spawnPos.x,
-          y: spawnPos.y,
-          z: spawnPos.z,
-          hp: 100,
-          alive: true,
-          deathTimer: 0,
-          walkCycle: Math.random() * 6,
-          strafeDir: Math.random() > 0.5 ? 1 : -1,
-          strafeTimer: 1 + Math.random() * 1.5,
-          shootTimer: 0.7 + Math.random() * 0.9,
-          respawnTimer: 0
-        };
-
-        head.userData = { bot: botObj, zone: "head" };
-        torso.userData = { bot: botObj, zone: "body" };
-        legHitbox.userData = { bot: botObj, zone: "legs" };
-
-        bots.push(botObj);
-        return botObj;
-      }
-
-      function resolveHorizontalCollision(pos, radius, height) {
-        for (let i = 0; i < mapBoxes.length; i++) {
-          const b = mapBoxes[i];
-          const bMinY = b.y - b.h * 0.5;
-          const bMaxY = b.y + b.h * 0.5;
-          if (pos.y + height <= bMinY || pos.y + 0.52 >= bMaxY) continue;
-
-          const minX = b.x - b.w * 0.5 - radius;
-          const maxX = b.x + b.w * 0.5 + radius;
-          const minZ = b.z - b.d * 0.5 - radius;
-          const maxZ = b.z + b.d * 0.5 + radius;
-
-          if (pos.x > minX && pos.x < maxX && pos.z > minZ && pos.z < maxZ) {
-            const penLeft = pos.x - minX;
-            const penRight = maxX - pos.x;
-            const penTop = pos.z - minZ;
-            const penBot = maxZ - pos.z;
-            const minPen = Math.min(penLeft, penRight, penTop, penBot);
-            if (minPen === penLeft) pos.x = minX;
-            else if (minPen === penRight) pos.x = maxX;
-            else if (minPen === penTop) pos.z = minZ;
-            else pos.z = maxZ;
-          }
-        }
-      }
-
-      function getFloorHeight(x, y, z, radius) {
-        let floorY = 0;
-        for (let i = 0; i < mapBoxes.length; i++) {
-          const b = mapBoxes[i];
-          const bMaxY = b.y + b.h * 0.5;
-          if (bMaxY > y + 0.55) continue;
-          if (
-            x + radius > b.x - b.w * 0.5 &&
-            x - radius < b.x + b.w * 0.5 &&
-            z + radius > b.z - b.d * 0.5 &&
-            z - radius < b.z + b.d * 0.5
-          ) {
-            if (bMaxY > floorY) floorY = bMaxY;
-          }
-        }
-        return floorY;
-      }
-
-      function selectWeapon(idx) {
-        if (idx < 0 || idx >= WEAPONS.length) return;
-        player.weapIdx = idx;
-        player.reloading = false;
-        player.inspectTimer = 0;
-        player.drawTimer = 0.28;
-        player.shotCount = 0;
-        player.scoped = false;
-        awpScope.classList.remove("active");
-        crosshair.style.display = "block";
-        camera.fov = 75;
-        camera.updateProjectionMatrix();
-        buildViewmodel(idx);
-        playSfx("click");
-        for (let i = 0; i < 4; i++) {
-          document.getElementById("slot" + (i + 1)).classList.toggle("active", i === idx);
-        }
-        updateHud();
-      }
-
-      function updateCrosshairBloom() {
-        const horizSpeed = Math.hypot(player.vx, player.vz);
-        let gap = 5 + horizSpeed * 1.15 + player.recoilPitch * 160;
-        if (!player.onGround) gap += 14;
-        if (player.crouching) gap = Math.max(3, gap * 0.72);
-        gap = Math.min(28, Math.round(gap));
-
-        chTop.style.top = `${-(gap + 6)}px`;
-        chBot.style.top = `${gap}px`;
-        chLeft.style.left = `${-(gap + 6)}px`;
-        chRight.style.left = `${gap}px`;
-      }
-
-      function updateHud() {
-        const w = WEAPONS[player.weapIdx];
-        hudHp.textContent = `➕ ${Math.max(0, Math.ceil(player.hp))}`;
-        hudAp.textContent = `🛡️ ${Math.max(0, Math.ceil(player.ap))}`;
-        if (w.melee) {
-          hudAmmo.textContent = `${w.name} • ∞`;
-        } else if (player.reloading) {
-          hudAmmo.textContent = `${w.name} • RELOADING...`;
-        } else {
-          hudAmmo.textContent = `${w.name} • ${player.ammo[player.weapIdx]} / ${player.reserve[player.weapIdx]}`;
-        }
-
-        if (match.mode === "aim_botz") {
-          hudScoreT.textContent = `KILLS: ${match.aimKills}`;
-          const hsPct = match.aimKills > 0 ? Math.round((match.aimHeadshots / match.aimKills) * 100) : 0;
-          hudScoreCT.textContent = `HS: ${hsPct}%`;
-          const elapsedMin = Math.max(0.1, (performance.now() - match.aimStartTime) / 60000);
-          hudTimer.textContent = `${Math.round(match.aimKills / elapsedMin)} KPM`;
-        } else {
-          hudScoreT.textContent = `T ${match.scoreT}`;
-          hudScoreCT.textContent = `${match.scoreCT} CT`;
-          const t = Math.max(0, Math.ceil(match.bombPlanted ? match.bombTimer : match.roundTime));
-          const m = Math.floor(t / 60);
-          const s = String(t % 60).padStart(2, "0");
-          hudTimer.textContent = match.bombPlanted ? `💣 ${t}s` : `${m}:${s}`;
-        }
-      }
-
-      function startRound(resetScores = false) {
-        match.mode = document.getElementById("modeSelect").value;
-        match.side = document.getElementById("sideSelect").value;
-        match.diff = document.getElementById("botDiffSelect").value;
-
-        if (resetScores) {
-          match.scoreT = 0;
-          match.scoreCT = 0;
-          match.aimKills = 0;
-          match.aimHeadshots = 0;
-          match.aimStartTime = performance.now();
-        }
-
-        match.roundTime = 105;
-        match.roundOver = false;
-        match.bombPlanted = false;
-        match.bombTimer = 35;
-        match.bombProgress = 0;
-        hudBombBar.style.display = "none";
-        hudBanner.style.display = "none";
-        hudPrompt.style.display = "none";
-
-        buildSelectedMap(match.mode);
-        clearBots();
-
-        player.hp = 100;
-        player.ap = 100;
-        player.alive = true;
-        player.vx = 0;
-        player.vy = 0;
-        player.vz = 0;
-        player.recoilPitch = 0;
-        player.recoilYaw = 0;
-        player.shotCount = 0;
-        player.ammo = [30, 10, 7, 1];
-        player.reserve = [90, 30, 35, 0];
-        selectWeapon(player.weapIdx);
-
-        const enemyTeam = match.side === "T" ? "CT" : "T";
-
-        if (match.mode === "aim_botz") {
-          player.x = 0; player.y = 0; player.z = 16; player.yaw = 0; player.pitch = 0;
-          const spots = [
-            { x: -13, y: 0, z: -2 },
-            { x: -6, y: 0, z: -10 },
-            { x: 0, y: 1.3, z: -13 },
-            { x: 6, y: 0, z: -9 },
-            { x: 13, y: 0, z: -3 }
-          ];
-          spots.forEach(sp => createBot(enemyTeam, sp));
-        } else if (match.mode === "aim_1v1") {
-          if (match.side === "T") {
-            player.x = 0; player.y = 0; player.z = 21; player.yaw = 0; player.pitch = 0;
-            createBot("CT", { x: 0, y: 0, z: -21 });
-          } else {
-            player.x = 0; player.y = 0; player.z = -21; player.yaw = Math.PI; player.pitch = 0;
-            createBot("T", { x: 0, y: 0, z: 21 });
-          }
-        } else {
-          if (match.side === "T") {
-            player.x = 14; player.y = 0; player.z = 24; player.yaw = 0; player.pitch = 0;
-            createBot("CT", { x: 10, y: 0.8, z: -16 });
-            createBot("CT", { x: 20, y: 0, z: -22 });
-            createBot("CT", { x: -8, y: 0, z: -14 });
-          } else {
-            player.x = 8; player.y = 0.8; player.z = -22; player.yaw = Math.PI; player.pitch = 0;
-            createBot("T", { x: 14, y: 0, z: 22 });
-            createBot("T", { x: 22, y: 0, z: 10 });
-            createBot("T", { x: -9, y: 0, z: 14 });
-          }
-        }
-
-        updateHud();
-      }
-
-      function endRound(winnerTeam, reasonText) {
-        if (match.roundOver) return;
-        match.roundOver = true;
-        if (winnerTeam === "T") match.scoreT++;
-        else match.scoreCT++;
-        updateHud();
-        showBanner(`${winnerTeam} WINS ROUND — ${reasonText}`, 2800);
-        match.roundResetTimer = 3.0;
-      }
-
-      function fireWeapon() {
-        if (!player.alive || player.reloading || player.drawTimer > 0 || player.fireCooldown > 0) return;
-        const w = WEAPONS[player.weapIdx];
-
-        if (!w.melee) {
-          if (player.ammo[player.weapIdx] <= 0) {
-            startReload();
-            return;
-          }
-          player.ammo[player.weapIdx]--;
-        }
-
-        player.fireCooldown = w.rate;
-        player.inspectTimer = 0;
-        gunKickZ = w.melee ? -0.16 : 0.085;
-        gunKickPitch = w.melee ? -0.35 : 0.14;
-        if (w.melee) player.slashTimer = 0.25;
-
-        playSfx(w.id === 1 ? "ak" : w.id === 2 ? "awp" : w.id === 3 ? "deagle" : "knife");
-
-        if (!w.melee) {
-          muzzleTimer = 0.045;
-          if (viewMuzzleMesh) {
-            viewMuzzleMesh.visible = true;
-            viewMuzzleMesh.rotation.z = Math.random() * Math.PI * 2;
-          }
-          spawnBrassShell();
-        }
-
-        const horizSpeed = Math.hypot(player.vx, player.vz);
-        let inacc = w.baseSpread + horizSpeed * 0.0045;
-        if (!player.onGround) inacc += 0.055;
-        if (player.crouching) inacc *= 0.65;
-        if (w.hasScope && !player.scoped) inacc = 0.048;
-
-        let sprayOffX = 0;
-        let sprayOffY = 0;
-        if (!w.melee) {
-          const pat = AK_SPRAY[Math.min(player.shotCount, AK_SPRAY.length - 1)];
-          sprayOffX = pat[0] * (w.id === 1 ? 1.0 : 0.45);
-          sprayOffY = pat[1] * (w.id === 1 ? 1.0 : 0.55);
-        }
-
-        const dir = new THREE.Vector3(
-          sprayOffX + (Math.random() - 0.5) * inacc,
-          sprayOffY + (Math.random() - 0.5) * inacc,
-          -1
-        ).normalize();
-        dir.applyQuaternion(camera.quaternion);
-
-        const origin = camera.position.clone();
-        raycaster.set(origin, dir);
-        raycaster.far = w.range;
-
-        const wallHits = raycaster.intersectObjects(mapMeshes, false);
-        const wallDist = wallHits.length > 0 ? wallHits[0].distance : w.range;
-
-        const botMeshes = [];
-        bots.forEach(b => {
-          if (b.alive) botMeshes.push(b.headMesh, b.bodyMesh, b.legsMesh);
-        });
-        const botHits = raycaster.intersectObjects(botMeshes, false);
-
-        let endPoint = origin.clone().addScaledVector(dir, Math.min(wallDist, 48));
-
-        if (botHits.length > 0 && botHits[0].distance < wallDist) {
-          const hit = botHits[0];
-          endPoint = hit.point;
-          const { bot, zone } = hit.object.userData;
-          if (bot && bot.alive) {
-            const isHs = zone === "head";
-            const mult = isHs ? w.hsMult : zone === "legs" ? 0.75 : 1.0;
-            const dmg = Math.round(w.dmg * mult);
-            bot.hp -= dmg;
-            triggerHitmarker(isHs);
-            spawnImpactSparks(hit.point, isHs ? 0xfbbf24 : 0xef4444, isHs ? 6 : 4);
-            playSfx(isHs ? "hs" : "hit");
-
-            if (bot.hp <= 0) {
-              bot.hp = 0;
-              bot.alive = false;
-              bot.deathTimer = 0.35;
-              addKillFeed(`You [${w.name}${isHs ? " 🎯 HS" : ""}] ${bot.name}`, isHs);
-
-              if (match.mode === "aim_botz") {
-                match.aimKills++;
-                if (isHs) match.aimHeadshots++;
-                bot.respawnTimer = 0.5;
-              } else if (!bots.some(b => b.alive)) {
-                endRound(match.side, "All Enemies Eliminated");
-              }
-            }
-          }
-        } else if (wallHits.length > 0 && wallHits[0].distance <= w.range) {
-          endPoint = wallHits[0].point;
-          spawnImpactSparks(wallHits[0].point, 0xfde68a, 3);
-        }
-
-        if (!w.melee) {
-          const muzzleWorld = origin.clone().addScaledVector(dir, 0.65);
-          muzzleWorld.y -= 0.12;
-          spawnTracer(muzzleWorld, endPoint);
-        }
-
-        player.shotCount++;
-        player.shotResetTimer = 0.36;
-        player.recoilPitch = Math.min(0.18, player.recoilPitch + w.recoilKick);
-        player.recoilYaw += (Math.random() - 0.5) * (w.recoilKick * 0.55);
-
-        if (w.hasScope && player.scoped) {
-          player.scoped = false;
-          awpScope.classList.remove("active");
-          crosshair.style.display = "block";
-          camera.fov = 75;
-          camera.updateProjectionMatrix();
-        }
-
-        updateHud();
-      }
-
-      function startReload() {
-        const w = WEAPONS[player.weapIdx];
-        if (w.melee || player.reloading) return;
-        if (player.ammo[player.weapIdx] >= w.magSize || player.reserve[player.weapIdx] <= 0) return;
-        player.reloading = true;
-        player.reloadDuration = w.reloadTime;
-        player.reloadTimer = w.reloadTime;
-        player.inspectTimer = 0;
-        playSfx("click");
-        if (player.scoped) {
-          player.scoped = false;
-          awpScope.classList.remove("active");
-          crosshair.style.display = "block";
-          camera.fov = 75;
-          camera.updateProjectionMatrix();
-        }
-        updateHud();
-      }
-
-      function damagePlayer(amount, attackerName) {
-        if (!player.alive || match.roundOver) return;
-        const armorAbsorb = Math.min(player.ap, Math.round(amount * 0.35));
-        player.ap -= armorAbsorb;
-        player.hp -= (amount - armorAbsorb);
-        damageFlash.style.opacity = "1";
-        clearTimeout(damageFlash._tid);
-        damageFlash._tid = setTimeout(() => { damageFlash.style.opacity = "0"; }, 140);
-
-        if (player.hp <= 0) {
-          player.hp = 0;
-          player.alive = false;
-          addKillFeed(`${attackerName} eliminated You`, false);
-          if (match.mode === "aim_botz") {
-            setTimeout(() => startRound(false), 1200);
-          } else {
-            endRound(match.side === "T" ? "CT" : "T", "You Were Eliminated");
-          }
-        }
-        updateHud();
-      }
-
-      function updateBots(dt) {
-        const diffAcc = match.diff === "easy" ? 0.22 : match.diff === "hard" ? 0.55 : 0.36;
-        const diffDmg = match.diff === "easy" ? 9 : match.diff === "hard" ? 17 : 13;
-        const botSpeed = match.diff === "easy" ? 2.6 : match.diff === "hard" ? 4.3 : 3.4;
-        const playerEye = new THREE.Vector3(player.x, player.y + player.eyeHeight - 0.1, player.z);
-
-        for (let i = 0; i < bots.length; i++) {
-          const b = bots[i];
-          if (!b.alive) {
-            if (b.deathTimer > 0) {
-              b.deathTimer -= dt;
-              b.group.rotation.x = Math.min(Math.PI / 2, b.group.rotation.x + dt * 6.5);
-              if (b.deathTimer <= 0) b.group.visible = false;
-            }
-            if (match.mode === "aim_botz" && b.respawnTimer > 0) {
-              b.respawnTimer -= dt;
-              if (b.respawnTimer <= 0) {
-                b.x = (Math.random() - 0.5) * 28;
-                b.z = -2 - Math.random() * 15;
-                b.y = getFloorHeight(b.x, 2, b.z, 0.4);
-                b.hp = 100;
-                b.alive = true;
-                b.group.rotation.x = 0;
-                b.group.position.set(b.x, b.y, b.z);
-                b.group.visible = true;
-              }
-            }
-            continue;
-          }
-
-          const dx = player.x - b.x;
-          const dz = player.z - b.z;
-          const dist = Math.hypot(dx, dz) || 1;
-          b.group.rotation.y = Math.atan2(dx, dz);
-
-          b.strafeTimer -= dt;
-          if (b.strafeTimer <= 0) {
-            b.strafeDir = (Math.random() < 0.25) ? 0 : (Math.random() > 0.5 ? 1 : -1);
-            b.strafeTimer = 0.7 + Math.random() * 1.3;
-          }
-
-          const rightX = dz / dist;
-          const rightZ = -dx / dist;
-          let moveX = rightX * b.strafeDir * botSpeed * dt;
-          let moveZ = rightZ * b.strafeDir * botSpeed * dt;
-
-          let targetX = player.x;
-          let targetZ = player.z;
-          if (match.bombPlanted && b.team === "CT" && bombSiteZone) {
-            targetX = bombSiteZone.x;
-            targetZ = bombSiteZone.z;
-          }
-          const tdx = targetX - b.x;
-          const tdz = targetZ - b.z;
-          const tdist = Math.hypot(tdx, tdz) || 1;
-
-          if (match.mode !== "aim_botz" && tdist > (match.bombPlanted && b.team === "CT" ? 2.5 : 13)) {
-            moveX += (tdx / tdist) * (botSpeed * 0.58) * dt;
-            moveZ += (tdz / tdist) * (botSpeed * 0.58) * dt;
-          }
-
-          b.x += moveX;
-          b.z += moveZ;
-          resolveHorizontalCollision(b, 0.42, 1.75);
-          b.y = getFloorHeight(b.x, b.y + 0.55, b.z, 0.4);
-          b.group.position.set(b.x, b.y, b.z);
-
-          const movedDist = Math.hypot(moveX, moveZ);
-          if (movedDist > 0.002) {
-            b.walkCycle += dt * 11;
-            const swing = Math.sin(b.walkCycle) * 0.55;
-            b.leftLeg.rotation.x = swing;
-            b.rightLeg.rotation.x = -swing;
-          } else {
-            b.leftLeg.rotation.x *= 0.8;
-            b.rightLeg.rotation.x *= 0.8;
-          }
-
-          if (match.mode !== "aim_botz" && player.alive && !match.roundOver) {
-            b.shootTimer -= dt;
-            if (b.shootTimer <= 0) {
-              b.shootTimer = (match.diff === "hard" ? 0.58 : 0.88) + Math.random() * 0.5;
-              const botEye = new THREE.Vector3(b.x, b.y + 1.5, b.z);
-              const toPlayer = playerEye.clone().sub(botEye);
-              const d = toPlayer.length();
-              toPlayer.normalize();
-              raycaster.set(botEye, toPlayer);
-              raycaster.far = d;
-              const blocked = raycaster.intersectObjects(mapMeshes, false);
-              if (blocked.length === 0) {
-                const endPt = playerEye.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.5, 0));
-                spawnTracer(botEye, endPt);
-                playSfx("ak");
-                if (Math.random() < diffAcc) damagePlayer(diffDmg, b.name);
-              }
-            }
-          }
-        }
-      }
-
-      function updateViewmodelAnimation(dt) {
-        if (!viewGunRoot) return;
-
-        if (muzzleTimer > 0) {
-          muzzleTimer -= dt;
-          if (muzzleTimer <= 0 && viewMuzzleMesh) viewMuzzleMesh.visible = false;
-        }
-
-        gunKickZ *= 0.76;
-        gunKickPitch *= 0.78;
-        swayX *= 0.82;
-        swayY *= 0.82;
-
-        const horizSpeed = Math.hypot(player.vx, player.vz);
-        if (player.onGround && horizSpeed > 0.3) {
-          walkBobTime += dt * (player.walking ? 6.5 : 10.5);
-        } else {
-          walkBobTime += dt * 1.6;
-        }
-
-        const bobAmp = (player.onGround && horizSpeed > 0.3) ? (player.walking ? 0.006 : 0.013) : 0.0025;
-        const bobX = Math.cos(walkBobTime) * bobAmp;
-        const bobY = Math.abs(Math.sin(walkBobTime)) * bobAmp;
-
-        let posX = 0.24 + bobX + swayX;
-        let posY = -0.22 - bobY + swayY - (player.landDip * 0.35);
-        let posZ = -0.44 + gunKickZ;
-        let rotX = gunKickPitch;
-        let rotY = -swayX * 1.8;
-        let rotZ = -swayX * 2.4;
-
-        if (player.drawTimer > 0) {
-          player.drawTimer = Math.max(0, player.drawTimer - dt);
-          const t = player.drawTimer / 0.28;
-          rotX -= t * 0.85;
-          posY -= t * 0.14;
-        }
-
-        if (player.reloading) {
-          const progress = 1 - (player.reloadTimer / player.reloadDuration);
-          const tilt = Math.sin(Math.min(1, progress) * Math.PI);
-          rotZ += tilt * 0.55;
-          rotX += tilt * 0.25;
-          posY -= tilt * 0.05;
-          if (viewMagMesh) {
-            const magDrop = progress < 0.5 ? (progress * 2) : ((1 - progress) * 2);
-            viewMagMesh.position.y = -magDrop * 0.24;
-          }
-        } else if (viewMagMesh) {
-          viewMagMesh.position.y = 0;
-        }
-
-        if (player.inspectTimer > 0) {
-          player.inspectTimer = Math.max(0, player.inspectTimer - dt);
-          const p = 1 - (player.inspectTimer / 1.4);
-          const wave = Math.sin(p * Math.PI);
-          if (player.weapIdx === 3) {
-            rotZ += p * Math.PI * 4;
-          } else {
-            rotY += wave * 0.85;
-            rotZ -= wave * 0.45;
-            posX -= wave * 0.06;
-          }
-        }
-
-        if (player.slashTimer > 0) {
-          player.slashTimer = Math.max(0, player.slashTimer - dt);
-          const s = Math.sin((player.slashTimer / 0.25) * Math.PI);
-          posX -= s * 0.22;
-          rotY += s * 0.9;
-          rotZ += s * 0.6;
-        }
-
-        viewGunRoot.position.set(posX, posY, posZ);
-        viewGunRoot.rotation.set(rotX, rotY, rotZ);
-        viewGunRoot.visible = !player.scoped;
-      }
-
-      function updateBombAndTimer(dt) {
-        if (match.mode === "aim_botz") return;
-
-        if (match.roundOver) {
-          match.roundResetTimer -= dt;
-          if (match.roundResetTimer <= 0) startRound(false);
-          return;
-        }
-
-        if (!match.bombPlanted) {
-          match.roundTime -= dt;
-          if (match.roundTime <= 0) {
-            endRound("CT", "Time Expired");
-            return;
-          }
-        } else {
-          match.bombTimer -= dt;
-          if (bombLedMesh) bombLedMesh.visible = Math.sin(match.bombTimer * 14) > 0;
-          if (Math.floor(match.bombTimer * 2) !== Math.floor((match.bombTimer + dt) * 2)) playSfx("beep");
-          if (match.bombTimer <= 0) {
-            endRound("T", "Target Bombed!");
-            return;
-          }
-        }
-
-        if (match.mode === "dust2_a" && bombSiteZone && player.alive) {
-          const distSite = Math.hypot(player.x - bombSiteZone.x, player.z - bombSiteZone.z);
-          const canPlant = match.side === "T" && !match.bombPlanted && distSite <= bombSiteZone.r;
-          const canDefuse = match.side === "CT" && match.bombPlanted && distSite <= bombSiteZone.r;
-
-          if (canPlant || canDefuse) {
-            hudPrompt.textContent = canPlant ? "Hold [E] to Plant C4" : "Hold [E] to Defuse C4";
-            hudPrompt.style.display = "block";
-          } else {
-            hudPrompt.style.display = "none";
-          }
-
-          if (keys["KeyE"] && (canPlant || canDefuse)) {
-            match.bombProgress += dt;
-            hudBombBar.style.display = "block";
-            const targetDur = canPlant ? 3.0 : 4.0;
-            bombBarText.textContent = canPlant ? "PLANTING C4..." : "DEFUSING C4...";
-            bombBarFill.style.width = `${Math.min(100, (match.bombProgress / targetDur) * 100)}%`;
-
-            if (canPlant && match.bombProgress >= 3.0) {
-              match.bombPlanted = true;
-              match.bombProgress = 0;
-              hudBombBar.style.display = "none";
-              bombMesh = new THREE.Group();
-              const c4Body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.22), mats.darkMetal);
-              bombLedMesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.06), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-              bombLedMesh.position.y = 0.07;
-              bombMesh.add(c4Body, bombLedMesh);
-              bombMesh.position.set(player.x, player.y + 0.06, player.z);
-              scene.add(bombMesh);
-              showBanner("💣 THE BOMB HAS BEEN PLANTED!", 2200);
-              playSfx("beep");
-            } else if (canDefuse && match.bombProgress >= 4.0) {
-              hudBombBar.style.display = "none";
-              endRound("CT", "Bomb Defused!");
-            }
-          } else {
-            match.bombProgress = 0;
-            hudBombBar.style.display = "none";
-          }
-        }
-      }
-
-      function animate(now) {
-        rafId = requestAnimationFrame(animate);
-        const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
-        lastTime = now;
-
-        fpsFrames++;
-        fpsTimer += dt;
-        if (fpsTimer >= 0.5) {
-          currentFps = Math.round(fpsFrames / fpsTimer);
-          fpsFrames = 0;
-          fpsTimer = 0;
-          const sc = document.getElementById("scaleSelect").value;
-          hudFps.textContent = `${currentFps} FPS | ${sc}x`;
-          updateHud();
-        }
-
-        for (let i = 0; i < tracerPool.length; i++) {
-          const t = tracerPool[i];
-          if (t.life > 0) {
-            t.life -= dt;
-            if (t.life <= 0) t.mesh.visible = false;
-          }
-        }
-        for (let i = 0; i < sparkPool.length; i++) {
-          const s = sparkPool[i];
-          if (s.life > 0) {
-            s.life -= dt;
-            s.vy -= 14 * dt;
-            s.mesh.position.x += s.vx * dt;
-            s.mesh.position.y += s.vy * dt;
-            s.mesh.position.z += s.vz * dt;
-            if (s.life <= 0) s.mesh.visible = false;
-          }
-        }
-        for (let i = 0; i < shellPool.length; i++) {
-          const sh = shellPool[i];
-          if (sh.life > 0) {
-            sh.life -= dt;
-            sh.vy -= 15 * dt;
-            sh.mesh.position.x += sh.vx * dt;
-            sh.mesh.position.y += sh.vy * dt;
-            sh.mesh.position.z += sh.vz * dt;
-            sh.mesh.rotation.x += sh.rx * dt;
-            sh.mesh.rotation.z += sh.rz * dt;
-            if (sh.life <= 0) sh.mesh.visible = false;
-          }
-        }
-
-        if (!locked && !dragLooking) {
-          renderer.render(scene, camera);
-          return;
-        }
-
-        if (player.fireCooldown > 0) player.fireCooldown -= dt;
-        if (player.shotResetTimer > 0) {
-          player.shotResetTimer -= dt;
-          if (player.shotResetTimer <= 0) player.shotCount = 0;
-        }
-        player.recoilPitch = Math.max(0, player.recoilPitch - dt * 0.16);
-        player.recoilYaw *= 0.85;
-
-        if (player.reloading) {
-          player.reloadTimer -= dt;
-          if (player.reloadTimer <= 0) {
-            const w = WEAPONS[player.weapIdx];
-            const need = w.magSize - player.ammo[player.weapIdx];
-            const take = Math.min(need, player.reserve[player.weapIdx]);
-            player.ammo[player.weapIdx] += take;
-            player.reserve[player.weapIdx] -= take;
-            player.reloading = false;
-            updateHud();
-          }
-        }
-
-        if (mouseDown && WEAPONS[player.weapIdx].auto) fireWeapon();
-
-        if (player.alive) {
-          player.crouching = !!(keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyC"]);
-          player.walking = !!(keys["ControlLeft"] || keys["ControlRight"]);
-          const w = WEAPONS[player.weapIdx];
-          let maxSpeed = 7.1 * w.speedMult;
-          if (player.crouching) maxSpeed *= 0.48;
-          else if (player.walking) maxSpeed *= 0.56;
-          if (player.scoped) maxSpeed *= 0.55;
-
-          const forward = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
-          const strafe = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
-
-          const sinY = Math.sin(player.yaw);
-          const cosY = Math.cos(player.yaw);
-          let wishX = (-sinY * forward + cosY * strafe);
-          let wishZ = (-cosY * forward - sinY * strafe);
-          const wishLen = Math.hypot(wishX, wishZ);
-          if (wishLen > 0) {
-            wishX /= wishLen;
-            wishZ /= wishLen;
-          }
-
-          if (player.onGround) {
-            const friction = Math.exp(-14 * dt);
-            player.vx *= friction;
-            player.vz *= friction;
-            if (wishLen > 0) {
-              const accel = 78 * dt;
-              player.vx += wishX * accel;
-              player.vz += wishZ * accel;
-              const curSpd = Math.hypot(player.vx, player.vz);
-              if (curSpd > maxSpeed) {
-                player.vx = (player.vx / curSpd) * maxSpeed;
-                player.vz = (player.vz / curSpd) * maxSpeed;
-              }
-            }
-          } else if (wishLen > 0) {
-            const airAccel = 22 * dt;
-            player.vx += wishX * airAccel;
-            player.vz += wishZ * airAccel;
-            const curSpd = Math.hypot(player.vx, player.vz);
-            if (curSpd > maxSpeed * 1.15) {
-              player.vx = (player.vx / curSpd) * (maxSpeed * 1.15);
-              player.vz = (player.vz / curSpd) * (maxSpeed * 1.15);
-            }
-          }
-
-          player.x += player.vx * dt;
-          player.z += player.vz * dt;
-          resolveHorizontalCollision(player, 0.42, player.crouching ? 1.15 : 1.75);
-
-          if (keys["Space"] && player.onGround) {
-            player.vy = 6.7;
-            player.onGround = false;
-          }
-          const wasInAir = !player.onGround;
-          player.vy -= 18.8 * dt;
-          player.y += player.vy * dt;
-
-          const floorY = getFloorHeight(player.x, player.y, player.z, 0.38);
-          if (player.y <= floorY && player.vy <= 0) {
-            if (wasInAir && player.vy < -3.5) {
-              player.landDip = Math.min(0.16, Math.abs(player.vy) * 0.015);
-            }
-            player.y = floorY;
-            player.vy = 0;
-            player.onGround = true;
-          } else {
-            player.onGround = false;
-          }
-
-          player.landDip *= 0.78;
-          const targetEye = player.crouching ? 1.08 : 1.65;
-          player.eyeHeight += (targetEye - player.eyeHeight) * Math.min(1, dt * 16);
-
-          camera.position.set(player.x, player.y + player.eyeHeight - player.landDip, player.z);
-          camera.rotation.order = "YXZ";
-          camera.rotation.y = player.yaw + player.recoilYaw;
-          camera.rotation.x = Math.max(-1.45, Math.min(1.45, player.pitch + player.recoilPitch));
-        }
-
-        updateCrosshairBloom();
-        updateViewmodelAnimation(dt);
-        updateBots(dt);
-        updateBombAndTimer(dt);
-        renderer.render(scene, camera);
-      }
-
-      function resizeRenderer() {
-        if (!renderer || !camera) return;
-        const rect = viewport.getBoundingClientRect();
-        const scale = parseFloat(document.getElementById("scaleSelect").value) || 0.8;
-        renderer.setPixelRatio(scale);
-        renderer.setSize(rect.width, rect.height, false);
-        camera.aspect = rect.width / Math.max(1, rect.height);
-        camera.updateProjectionMatrix();
-      }
-
-      function loadThreeScript() {
-        return new Promise((resolve, reject) => {
-          if (window.THREE) return resolve();
-          const s = document.createElement("script");
-          s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.appendChild(s);
-        });
-      }
-
-      async function initAndPlay() {
-        if (!initialized) {
-          overlayTitle.textContent = "⚡ Building Low-Poly Arena...";
-          await loadThreeScript();
-
-          renderer = new THREE.WebGLRenderer({
-            canvas,
-            antialias: false,
-            powerPreference: "high-performance",
-            stencil: false
-          });
-          renderer.shadowMap.enabled = false;
-          renderer.setClearColor(0x7cc4f8);
-
-          scene = new THREE.Scene();
-          scene.fog = new THREE.Fog(0x8ecdf8, 45, 98);
-
-          camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.08, 130);
-          scene.add(camera);
-
-          const hemi = new THREE.HemisphereLight(0xfff7e6, 0x7c6a56, 0.92);
-          scene.add(hemi);
-          const sun = new THREE.DirectionalLight(0xfff1d6, 0.55);
-          sun.position.set(22, 38, 18);
-          scene.add(sun);
-          const rim = new THREE.DirectionalLight(0x93c5fd, 0.22);
-          rim.position.set(-20, 14, -22);
-          scene.add(rim);
-
-          mats = {
-            sandFloor: new THREE.MeshLambertMaterial({ color: 0xdcc296, flatShading: true }),
-            sandWall: new THREE.MeshLambertMaterial({ color: 0xe6cfa4, flatShading: true }),
-            sandTrim: new THREE.MeshLambertMaterial({ color: 0xd2b37e, flatShading: true }),
-            sandDark: new THREE.MeshLambertMaterial({ color: 0xb99660, flatShading: true }),
-            terracotta: new THREE.MeshLambertMaterial({ color: 0xc25938, flatShading: true }),
-            concreteLight: new THREE.MeshLambertMaterial({ color: 0x9aa7b4, flatShading: true }),
-            concreteDark: new THREE.MeshLambertMaterial({ color: 0x7a8896, flatShading: true }),
-            woodBase: new THREE.MeshLambertMaterial({ color: 0xb8763e, flatShading: true }),
-            woodDark: new THREE.MeshLambertMaterial({ color: 0x7c4a21, flatShading: true }),
-            blueContainer: new THREE.MeshLambertMaterial({ color: 0x2c5c88, flatShading: true }),
-            slateWall: new THREE.MeshLambertMaterial({ color: 0x3b4758, flatShading: true }),
-            slateTrim: new THREE.MeshLambertMaterial({ color: 0x526175, flatShading: true }),
-            orangeAccent: new THREE.MeshLambertMaterial({ color: 0xea580c, flatShading: true }),
-            crimson: new THREE.MeshLambertMaterial({ color: 0xdc2626, flatShading: true }),
-            foliage: new THREE.MeshLambertMaterial({ color: 0x2d7a47, flatShading: true }),
-            darkMetal: new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true }),
-            visor: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-            botVestT: new THREE.MeshLambertMaterial({ color: 0x92400e, flatShading: true }),
-            botShirtT: new THREE.MeshLambertMaterial({ color: 0xd97706, flatShading: true }),
-            botPantsT: new THREE.MeshLambertMaterial({ color: 0x3f3f46, flatShading: true }),
-            botHeadT: new THREE.MeshLambertMaterial({ color: 0xe5b887, flatShading: true }),
-            botVestCT: new THREE.MeshLambertMaterial({ color: 0x1e3a5f, flatShading: true }),
-            botShirtCT: new THREE.MeshLambertMaterial({ color: 0x2563eb, flatShading: true }),
-            botPantsCT: new THREE.MeshLambertMaterial({ color: 0x1e293b, flatShading: true }),
-            botHelmetCT: new THREE.MeshLambertMaterial({ color: 0x334155, flatShading: true }),
-            invisibleCol: new THREE.MeshBasicMaterial({ visible: false })
-          };
-
-          raycaster = new THREE.Raycaster();
-          initPools();
-          resizeRenderer();
-          startRound(true);
-
-          initialized = true;
-          document.getElementById("btnResetRound").disabled = false;
-          document.getElementById("btnFullscreenGame").disabled = false;
-          document.getElementById("btnUnloadGame").disabled = false;
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(animate);
-        }
-
-        try { canvas.requestPointerLock(); } catch (e) {}
-        overlay.classList.add("hidden");
-        hudLayer.classList.add("active");
-      }
-
-      function unload() {
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = null;
-        if (document.pointerLockElement) {
-          try { document.exitPointerLock(); } catch (e) {}
-        }
-        clearBots();
-        if (renderer) {
-          renderer.dispose();
-          renderer = null;
-        }
-        scene = null;
-        camera = null;
-        initialized = false;
-        locked = false;
-        hudLayer.classList.remove("active");
-        overlay.classList.remove("hidden");
-        overlayTitle.textContent = "🎯 CS2 Poly Edition — Flat-Shaded 60 FPS";
-        overlayDesc.innerHTML = "<b>Unloaded (0 MB WebGL RAM used).</b><br/>Click below whenever you want to jump back in.";
-        document.getElementById("btnResetRound").disabled = true;
-        document.getElementById("btnFullscreenGame").disabled = true;
-        document.getElementById("btnUnloadGame").disabled = true;
-      }
-
-      document.addEventListener("pointerlockchange", () => {
-        locked = (document.pointerLockElement === canvas);
-        if (locked) {
-          overlay.classList.add("hidden");
-          hudLayer.classList.add("active");
-        } else if (initialized) {
-          mouseDown = false;
-          overlayTitle.textContent = "⏸ Paused — Click to Resume";
-          overlayDesc.innerHTML = "Mouse unlocked. Click below to lock cursor back in, or press <b>[P]</b> to return to HackerRank.";
-          overlay.classList.remove("hidden");
-        }
-      });
-
-      document.addEventListener("mousemove", (e) => {
-        if (!initialized || !workspaceUnlocked) return;
-        const sens = parseFloat(document.getElementById("sensSelect").value) || 0.0024;
-        if (locked) {
-          const scopeMult = player.scoped ? 0.42 : 1.0;
-          const dx = e.movementX * sens * scopeMult;
-          const dy = e.movementY * sens * scopeMult;
-          player.yaw -= dx;
-          player.pitch -= dy;
-          swayX = Math.max(-0.025, Math.min(0.025, swayX - dx * 0.45));
-          swayY = Math.max(-0.02, Math.min(0.02, swayY + dy * 0.45));
-        } else if (dragLooking) {
-          player.yaw -= (e.clientX - lastDragX) * sens;
-          player.pitch -= (e.clientY - lastDragY) * sens;
-          lastDragX = e.clientX;
-          lastDragY = e.clientY;
-        }
-      });
-
-      canvas.addEventListener("mousedown", (e) => {
-        if (!initialized) return;
-        if (!locked) {
-          try { canvas.requestPointerLock(); } catch (err) {}
-          dragLooking = true;
-          lastDragX = e.clientX;
-          lastDragY = e.clientY;
-        }
-        if (e.button === 0) {
-          mouseDown = true;
-          fireWeapon();
-        } else if (e.button === 2) {
-          const w = WEAPONS[player.weapIdx];
-          if (w.hasScope && !player.reloading) {
-            player.scoped = !player.scoped;
-            awpScope.classList.toggle("active", player.scoped);
-            crosshair.style.display = player.scoped ? "none" : "block";
-            camera.fov = player.scoped ? 32 : 75;
-            camera.updateProjectionMatrix();
-            playSfx("click");
-          }
-        }
-      });
-
-      window.addEventListener("mouseup", (e) => {
-        if (e.button === 0) mouseDown = false;
-        dragLooking = false;
-      });
-
-      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-
-      window.addEventListener("keydown", (e) => {
-        if (!workspaceUnlocked) return;
-        if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-        keys[e.code] = true;
-        if (!initialized) return;
-        if (e.code === "Digit1") selectWeapon(0);
-        if (e.code === "Digit2") selectWeapon(1);
-        if (e.code === "Digit3") selectWeapon(2);
-        if (e.code === "Digit4") selectWeapon(3);
-        if (e.code === "KeyR") startReload();
-        if (e.code === "KeyF" && !player.reloading && !player.scoped) player.inspectTimer = 1.4;
-      });
-
-      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-      window.addEventListener("wheel", (e) => {
-        if (!locked) return;
-        const next = (player.weapIdx + (e.deltaY > 0 ? 1 : 3)) % 4;
-        selectWeapon(next);
-      }, { passive: true });
-
-      window.addEventListener("resize", resizeRenderer);
-      document.addEventListener("fullscreenchange", () => setTimeout(resizeRenderer, 60));
-
-      document.getElementById("btnStartGame").onclick = initAndPlay;
-      document.getElementById("btnOverlayPlay").onclick = initAndPlay;
-      document.getElementById("btnUnloadGame").onclick = unload;
-
-      document.getElementById("btnResetRound").onclick = () => {
-        if (!initialized) return;
-        startRound(false);
-        try { canvas.requestPointerLock(); } catch (e) {}
-      };
-
-      document.getElementById("btnFullscreenGame").onclick = () => {
-        if (!document.fullscreenElement) {
-          viewport.requestFullscreen().then(() => {
-            try { canvas.requestPointerLock(); } catch (e) {}
-          }).catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      };
-
-      document.getElementById("btnToggleSound").onclick = (e) => {
-        soundOn = !soundOn;
-        e.target.textContent = soundOn ? "🔊 SFX: On" : "🔇 SFX: Off";
-      };
-
-      document.getElementById("scaleSelect").onchange = resizeRenderer;
-      ["modeSelect", "sideSelect", "botDiffSelect"].forEach(id => {
-        document.getElementById(id).onchange = () => {
-          if (initialized) {
-            startRound(true);
-            try { canvas.requestPointerLock(); } catch (e) {}
-          }
-        };
-      });
-
-      return { initAndPlay, unload };
-    })();
-
-    // =========================================================
-    // MINI YOUTUBE SEARCH & STUDY PLAYLIST
-    // =========================================================
-    let currentSavedIdx = -1;
-    let activeVideoObj = null;
-    let searchResults = [];
-
-    const ytIframe = document.getElementById("ytIframe");
-    const playerPlaceholder = document.getElementById("playerPlaceholder");
-    const nowPlayingText = document.getElementById("nowPlayingText");
-    const btnSaveCurrent = document.getElementById("btnSaveCurrent");
-    const songListContainer = document.getElementById("songListContainer");
-    const searchResultsContainer = document.getElementById("searchResultsContainer");
-    const subtabSaved = document.getElementById("subtabSaved");
-    const subtabSearch = document.getElementById("subtabSearch");
-    const savedView = document.getElementById("savedView");
-    const searchView = document.getElementById("searchView");
-
-    function switchPlaylistSubtab(tab) {
-      if (tab === "saved") {
-        subtabSaved.classList.add("active");
-        subtabSearch.classList.remove("active");
-        savedView.style.display = "flex";
-        searchView.style.display = "none";
-      } else {
-        subtabSearch.classList.add("active");
-        subtabSaved.classList.remove("active");
-        searchView.style.display = "flex";
-        savedView.style.display = "none";
-      }
-    }
-
-    subtabSaved.onclick = () => switchPlaylistSubtab("saved");
-    subtabSearch.onclick = () => switchPlaylistSubtab("search");
-
-    function getAllSongs() {
-      return [...PERMANENT_SONGS, ...customSongs];
-    }
-
-    function playVideoObject(videoObj, savedIdx = -1) {
-      activeVideoObj = videoObj;
-      currentSavedIdx = savedIdx;
-      playerPlaceholder.style.display = "none";
-      ytIframe.style.display = "block";
-      ytIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoObj.id)}?autoplay=1&rel=0`;
-      nowPlayingText.textContent = `${videoObj.title} — ${videoObj.artist}`;
-      const alreadySaved = getAllSongs().some(s => s.id === videoObj.id);
-      btnSaveCurrent.style.display = alreadySaved ? "none" : "inline-block";
-      renderSongs();
-      renderSearchResults();
-    }
-
-    function playSavedTrack(idx) {
-      const all = getAllSongs();
-      if (!all[idx]) return;
-      playVideoObject(all[idx], idx);
-    }
-
-    function stopTrack() {
-      currentSavedIdx = -1;
-      activeVideoObj = null;
-      ytIframe.src = "about:blank";
-      ytIframe.style.display = "none";
-      playerPlaceholder.style.display = "block";
-      btnSaveCurrent.style.display = "none";
-      nowPlayingText.textContent = "Stopped (0 RAM used)";
-      renderSongs();
-      renderSearchResults();
-    }
-
-    async function saveTrackToPlaylist(track) {
-      if (!track || !track.id) return;
-      if (!getAllSongs().some(s => s.id === track.id)) {
-        customSongs.unshift({
-          id: track.id,
-          title: track.title || `Track (${track.id})`,
-          artist: track.artist || "YouTube",
-          permanent: false
-        });
-        safeWriteJSON("hr_ws_custom_songs", customSongs);
-        await syncToCloud();
-      }
-      if (activeVideoObj && activeVideoObj.id === track.id) {
-        btnSaveCurrent.style.display = "none";
-      }
-      renderSongs();
-      renderSearchResults();
-    }
-
-    btnSaveCurrent.onclick = () => {
-      if (activeVideoObj) saveTrackToPlaylist(activeVideoObj);
-    };
-
-    function formatDuration(sec) {
-      if (!sec || sec <= 0) return "";
-      const m = Math.floor(sec / 60);
-      const s = String(sec % 60).padStart(2, "0");
-      return ` • ${m}:${s}`;
-    }
-
-    function renderSongs() {
-      const all = getAllSongs();
-      document.getElementById("savedCount").textContent = all.length;
-      songListContainer.innerHTML = all.map((s, idx) => {
-        const isPlaying = activeVideoObj && activeVideoObj.id === s.id;
-        return `
-          <div class="song-item ${isPlaying ? "playing" : ""}" data-idx="${idx}">
-            <img class="song-thumb" loading="lazy" src="https://i.ytimg.com/vi/${esc(s.id)}/mqdefault.jpg" alt="" />
-            <div class="song-info">
-              <div class="song-title">${isPlaying ? "▶ " : ""}${esc(s.title)}</div>
-              <div class="song-meta">${esc(s.artist)}</div>
-            </div>
-            ${s.permanent ? `<span style="font-size:11px;color:#2ec866;">📌</span>` : `<button class="sec sm del-song" data-id="${esc(s.id)}">✕</button>`}
-          </div>
-        `;
-      }).join("");
-
-      songListContainer.querySelectorAll(".song-item").forEach(el => {
-        el.onclick = (e) => {
-          if (e.target.closest(".del-song")) return;
-          playSavedTrack(Number(el.dataset.idx));
-        };
-      });
-
-      songListContainer.querySelectorAll(".del-song").forEach(btn => {
-        btn.onclick = async (e) => {
-          e.stopPropagation();
-          customSongs = customSongs.filter(c => c.id !== btn.dataset.id);
-          safeWriteJSON("hr_ws_custom_songs", customSongs);
-          renderSongs();
-          await syncToCloud();
-        };
-      });
-    }
-
-    function renderSearchResults() {
-      document.getElementById("searchCount").textContent = searchResults.length;
-      if (!searchResults.length) return;
-      const allSaved = getAllSongs();
-      searchResultsContainer.innerHTML = searchResults.map((r, idx) => {
-        const isPlaying = activeVideoObj && activeVideoObj.id === r.id;
-        const isSaved = allSaved.some(s => s.id === r.id);
-        return `
-          <div class="song-item ${isPlaying ? "playing" : ""}" data-sidx="${idx}">
-            <img class="song-thumb" loading="lazy" src="https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg" alt="" />
-            <div class="song-info">
-              <div class="song-title">${isPlaying ? "▶ " : ""}${esc(r.title)}</div>
-              <div class="song-meta">${esc(r.artist)}${esc(r.durationText || "")}</div>
-            </div>
-            ${isSaved
-              ? `<span style="font-size:11px;color:#2ec866;font-weight:700;">Saved</span>`
-              : `<button class="sec sm save-res-btn" data-sidx="${idx}">+ Save</button>`}
-          </div>
-        `;
-      }).join("");
-
-      searchResultsContainer.querySelectorAll(".song-item").forEach(el => {
-        el.onclick = (e) => {
-          if (e.target.closest(".save-res-btn")) return;
-          const item = searchResults[Number(el.dataset.sidx)];
-          if (item) playVideoObject(item, -1);
-        };
-      });
-
-      searchResultsContainer.querySelectorAll(".save-res-btn").forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const item = searchResults[Number(btn.dataset.sidx)];
-          if (item) saveTrackToPlaylist(item);
-        };
-      });
-    }
-
-    async function searchYouTube(query) {
-      const q = query.trim();
-      if (!q) return;
-      switchPlaylistSubtab("search");
-      searchResultsContainer.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:16px;">⏳ Searching YouTube for "${esc(q)}"...</div>`;
-
-      const ytKey = (ytApiKeyInput.value || localStorage.getItem("hr_ws_yt_key") || "").trim();
-      if (ytKey) {
-        try {
-          const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.items) && data.items.length) {
-              searchResults = data.items.map(it => ({
-                id: it.id.videoId,
-                title: it.snippet.title,
-                artist: it.snippet.channelTitle,
-                durationText: ""
-              }));
-              renderSearchResults();
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      const fetchWithTimeout = async (url, parser) => {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 4500);
-        try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          clearTimeout(tid);
-          if (!res.ok) throw new Error("bad status");
-          const json = await res.json();
-          const parsed = parser(json);
-          if (!parsed || !parsed.length) throw new Error("empty");
-          return parsed;
-        } catch (err) {
-          clearTimeout(tid);
-          throw err;
-        }
-      };
-
-      const parsePiped = (data) => (data.items || [])
-        .filter(x => x.type === "stream" && x.url && x.url.includes("v="))
-        .slice(0, 12)
-        .map(x => ({
-          id: x.url.split("v=")[1].split("&")[0],
-          title: x.title,
-          artist: x.uploaderName || "YouTube",
-          durationText: formatDuration(x.duration)
-        }));
-
-      const parseInvidious = (data) => (Array.isArray(data) ? data : [])
-        .filter(x => x.type === "video" && x.videoId)
-        .slice(0, 12)
-        .map(x => ({
-          id: x.videoId,
-          title: x.title,
-          artist: x.author || "YouTube",
-          durationText: formatDuration(x.lengthSeconds)
-        }));
-
-      try {
-        const results = await Promise.any([
-          fetchWithTimeout(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=videos`, parsePiped),
-          fetchWithTimeout(`https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(q)}&type=video`, parseInvidious),
-          fetchWithTimeout(`https://invidious.nerdvpn.de/api/v1/search?q=${encodeURIComponent(q)}&type=video`, parseInvidious),
-          fetchWithTimeout(`https://yt.artemislena.eu/api/v1/search?q=${encodeURIComponent(q)}&type=video`, parseInvidious)
-        ]);
-        searchResults = results;
-        renderSearchResults();
-        return;
-      } catch (e) {}
-
-      playerPlaceholder.style.display = "none";
-      ytIframe.style.display = "block";
-      ytIframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1`;
-      nowPlayingText.textContent = `▶️ Playing YouTube search: "${q}"`;
-      searchResultsContainer.innerHTML = `
-        <div style="font-size:12px; color:#cbd5e1; background:#161f2c; border:1px solid #2d3748; border-radius:8px; padding:12px; line-height:1.5;">
-          ✅ Playing top YouTube match for <b>"${esc(q)}"</b> directly in the Mini-YouTube player above.
-        </div>
-      `;
-    }
-
-    document.getElementById("btnYtSearch").onclick = () => searchYouTube(document.getElementById("ytSearchInput").value);
-    document.getElementById("ytSearchInput").onkeydown = (e) => { if (e.key === "Enter") searchYouTube(e.target.value); };
-    renderSongs();
-
-    document.getElementById("btnStartFirst").onclick = () => playSavedTrack(0);
-    document.getElementById("btnStopSong").onclick = stopTrack;
-    document.getElementById("btnPrevSong").onclick = () => {
-      const len = getAllSongs().length;
-      playSavedTrack(currentSavedIdx <= 0 ? len - 1 : currentSavedIdx - 1);
-    };
-    document.getElementById("btnNextSong").onclick = () => {
-      const len = getAllSongs().length;
-      playSavedTrack(currentSavedIdx < 0 ? 0 : (currentSavedIdx + 1) % len);
-    };
-
-    document.getElementById("btnAddYtLink").onclick = async () => {
-      const raw = document.getElementById("ytLinkInput").value.trim();
-      const match = raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/i)
-        || (/^[a-zA-Z0-9_-]{11}$/.test(raw) ? [raw, raw] : null);
-      if (!match || !match[1]) {
-        nowPlayingText.textContent = "❌ Paste a valid YouTube link or 11-character video ID.";
-        return;
-      }
-      const id = match[1];
-      await saveTrackToPlaylist({ id, title: `Custom Track (${id})`, artist: "YouTube" });
-      document.getElementById("ytLinkInput").value = "";
-      playSavedTrack(getAllSongs().findIndex(s => s.id === id));
-    };
   </script>
 </body>
 </html>
