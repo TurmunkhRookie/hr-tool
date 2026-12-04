@@ -3,233 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solve Me First | HackerRank</title>
+  <title>Competitive Programming Big-O & Constraint Guide</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0e141e; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
-
-    .topbar { background: #161f2c; border-bottom: 1px solid #263244; padding: 0 20px; height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: #f8fafc; }
-    .brand-box { width: 13px; height: 15px; background: #2ec866; border-radius: 2px; display: inline-block; }
-    .breadcrumb { font-size: 12px; color: #94a3b8; }
-
-    input, textarea { background: #0b1019; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 12px; padding: 7px 10px; outline: none; }
-    input:focus, textarea:focus { border-color: #2ec866; }
-
-    button { background: #2ec866; color: #0b1019; border: none; border-radius: 6px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    body { margin: 0; padding: 20px; background: #0e141e; color: #e2e8f0; }
+    .card { max-width: 500px; margin: 30px auto; background: #161f2c; border: 1px solid #2d3748; border-radius: 12px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 16px; color: #2ec866; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, select { width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 13px; outline: none; }
+    input:focus, select:focus { border-color: #2ec866; }
+    button { background: #2ec866; color: #0e141e; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     button:hover { background: #25a854; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.sec { background: #263244; color: #e2e8f0; border: 1px solid #36455c; }
-    button.sec:hover { background: #334155; }
+    button.sec { background: #334155; color: #f8fafc; }
+    button.sec:hover { background: #475569; }
+    button.cam { background: #2563eb; color: #fff; width: 100%; }
+    button.cam:hover { background: #1d4ed8; }
+    button.ghost { background: transparent; border: none; color: #64748b; font-size: 11px; font-weight: 500; padding: 2px 4px; cursor: default; }
+    button.ghost:hover { background: transparent; color: #64748b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { border: 1px solid #2d3748; padding: 7px 9px; text-align: left; }
+    th { background: #0e141e; color: #2ec866; }
+    tr:nth-child(even) { background: #121a26; }
+    .unlock-box { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #2d3748; flex-direction: column; gap: 8px; }
+    .unlock-box.open { display: flex; }
 
-    .main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
-    @media (max-width: 820px) { .main { grid-template-columns: 1fr; } }
+    /* Webcam Scanner UI (0 RAM/CPU until opened) */
+    .cam-box { display: none; flex-direction: column; align-items: center; gap: 8px; background: #090d14; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+    .cam-box.active { display: flex; }
+    .video-wrap { position: relative; width: 100%; height: 220px; border-radius: 6px; overflow: hidden; background: #000; }
+    video { width: 100%; height: 220px; display: block; transform: scaleX(-1); object-fit: cover; }
+    .face-ring { position: absolute; top: 50%; left: 50%; width: 132px; height: 168px; transform: translate(-50%, -50%); border: 2px dashed rgba(46, 200, 102, 0.75); border-radius: 50%; pointer-events: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .face-ring.locked { border-style: solid; border-color: #2ec866; box-shadow: 0 0 18px rgba(46, 200, 102, 0.45); }
+    .scan-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .scan-bar-fill { height: 100%; width: 0%; background: #2ec866; transition: width 0.15s ease; }
 
-    .card { background: #161f2c; border: 1px solid #263244; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .card h1 { margin: 0; font-size: 20px; color: #f8fafc; }
-    .badge { display: inline-block; background: rgba(46, 200, 102, 0.14); color: #2ec866; border: 1px solid rgba(46, 200, 102, 0.35); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; width: fit-content; }
-    .desc { font-size: 13px; line-height: 1.6; color: #cbd5e1; }
-    .sample { background: #0b1019; border: 1px solid #263244; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #e2e8f0; }
-
-    #editor { width: 100%; height: 220px; font-family: "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.55; resize: vertical; tab-size: 2; }
-    .output { background: #090d14; border: 1px solid #263244; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; min-height: 54px; color: #94a3b8; white-space: pre-wrap; }
-
-    .footer { background: #111824; border-top: 1px solid #263244; padding: 8px 20px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
-    #verTag { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 3px 8px; border-radius: 4px; }
-    #verTag:hover { color: #e2e8f0; background: #1e293b; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-bg.open { display: flex; }
-    .modal { background: #161f2c; border: 1px solid #334155; border-radius: 10px; width: 100%; max-width: 400px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .modal h3 { margin: 0; font-size: 15px; color: #2ec866; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 11px; color: #94a3b8; font-weight: 600; }
-    .field input { width: 100%; }
-    .err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 12px; padding: 8px 10px; border-radius: 6px; display: none; }
+    .divider { text-align: center; font-size: 11px; color: #64748b; margin: 2px 0; }
+    #statusMsg { font-size: 12px; color: #f87171; min-height: 16px; line-height: 1.4; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div style="display:flex; align-items:center; gap:14px;">
-      <div class="brand"><span class="brand-box"></span> HackerRank</div>
-      <span class="breadcrumb">Practice › Algorithms › Warmup › Solve Me First</span>
-    </div>
-    <input type="text" id="searchBox" placeholder="Search..." style="width:190px;" />
-  </div>
-
-  <div class="main">
-    <div class="card">
-      <span class="badge">Easy • 10 Points</span>
-      <h1>Solve Me First</h1>
-      <div class="desc">
-        Complete the function <code>solveMeFirst(a, b)</code> to compute the sum of two integers.<br/><br/>
-        <b>Constraints:</b><br/>
-        <code>1 &le; a, b &le; 1000</code>
-      </div>
-      <div style="font-size:12px; font-weight:700; color:#f8fafc;">Sample Input</div>
-      <div class="sample">a = 2, b = 3</div>
-      <div style="font-size:12px; font-weight:700; color:#f8fafc;">Sample Output</div>
-      <div class="sample">5</div>
+  <div class="card">
+    <div class="header">
+      <h2>📊 Big-O Constraint Reference</h2>
+      <button class="ghost" id="toggleOwnerBtn">v1.2</button>
     </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; font-weight:700; color:#cbd5e1;">solution.js (Node.js)</span>
-        <button class="sec" id="btnReset" style="padding:4px 9px; font-size:11px;">Reset</button>
-      </div>
-      <textarea id="editor" spellcheck="false">function solveMeFirst(a, b) {
-  return a + b;
-}</textarea>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="sec" id="btnRun">▶ Run Code</button>
-        <button id="btnSubmit">✓ Submit</button>
-      </div>
-      <div class="output" id="outBox">Click "Run Code" to test your function.</div>
+    <!-- Public Decoy Tool -->
+    <div class="row">
+      <select id="pubDomain" style="max-width: 145px;">
+        <option value="algorithms">Algorithms</option>
+        <option value="data-structures">Data Structures</option>
+        <option value="mathematics">Mathematics</option>
+        <option value="cpp">C++</option>
+        <option value="python">Python</option>
+      </select>
+      <input type="text" id="pubQuery" placeholder="Search HackerRank topic..." />
+      <button id="pubSearchBtn">Go</button>
     </div>
-  </div>
 
-  <div class="footer">
-    <span>HackerRank Practice Environment</span>
-    <span id="verTag" role="button" tabindex="0">1.2v</span>
-  </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Max Input (N)</th>
+          <th>Target Big-O</th>
+          <th>Typical Algorithm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>N ≤ 20</td><td>O(2ⁿ) or O(N!)</td><td>Backtracking / Bitmask DP</td></tr>
+        <tr><td>N ≤ 500</td><td>O(N³)</td><td>Floyd-Warshall / Interval DP</td></tr>
+        <tr><td>N ≤ 5,000</td><td>O(N²)</td><td>2D DP / Nested Loops</td></tr>
+        <tr><td>N ≤ 2 × 10⁵</td><td>O(N log N)</td><td>Sorting / Dijkstra / Segment Tree</td></tr>
+        <tr><td>N ≤ 10⁷</td><td>O(N)</td><td>Two Pointers / Prefix Sums</td></tr>
+        <tr><td>N ≤ 10¹⁸</td><td>O(log N) or O(1)</td><td>Binary Search / Math Formula</td></tr>
+      </tbody>
+    </table>
 
-  <!-- Private Repo Connection Modal -->
-  <div class="modal-bg" id="authModal">
-    <div class="modal">
-      <h3>Connect Private Repository</h3>
-      <div class="err" id="errBox"></div>
-      <div class="field">
-        <label>GitHub Username</label>
-        <input type="text" id="inpUser" value="TurmunkhRookie" placeholder="TurmunkhRookie" />
+    <!-- Hidden Private Workspace Unlock Drawer -->
+    <div class="unlock-box" id="unlockBox">
+      <div id="faceUnlockSection" style="display:none;">
+        <button class="cam" id="startFaceScanBtn">📷 128-D Biometric Face Unlock</button>
       </div>
-      <div class="field">
-        <label>Private Repository Name</label>
-        <input type="text" id="inpRepo" placeholder="e.g. real-tool-repo" />
-      </div>
-      <div class="field">
-        <label>File Name in Private Repo</label>
-        <input type="text" id="inpFile" value="real-tool.html" placeholder="real-tool.html" />
-      </div>
-      <div class="field">
-        <label>GitHub Token</label>
-        <input type="password" id="inpToken" placeholder="ghp_... or github_pat_..." />
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <button class="sec" id="btnClear" type="button" style="padding:6px 10px; font-size:11px;">Clear</button>
-        <div style="display:flex; gap:8px;">
-          <button class="sec" id="btnCancel" type="button">Cancel</button>
-          <button id="btnConnect" type="button">Connect</button>
+
+      <div class="cam-box" id="camBox">
+        <div class="video-wrap">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <div class="face-ring" id="faceRing"></div>
+        </div>
+        <div class="scan-bar-bg"><div class="scan-bar-fill" id="scanBarFill"></div></div>
+        <div class="row" style="width:100%; margin:0;">
+          <button class="sec" id="cancelCamBtn" style="width:100%;">Cancel Scan</button>
         </div>
       </div>
+
+      <div class="divider" id="fallbackDivider" style="display:none;">— or use GitHub token fallback —</div>
+
+      <div style="font-size: 11px; color: #94a3b8;">Sign in with GitHub username & token:</div>
+      <input type="text" id="ghUser" placeholder="GitHub Username (TurmunkhRookie)" />
+      <input type="password" id="ghToken" placeholder="GitHub Access Token (github_pat_...)" />
+      <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:#94a3b8; cursor:pointer;">
+        <input type="checkbox" id="enrollFaceCheck" style="width:auto;" checked />
+        Enroll / re-calibrate 128-D face profile after token unlock
+      </label>
+      <button id="unlockBtn">Unlock Private Workspace</button>
+      <div id="statusMsg"></div>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // SIMPLE DECOY RUNNER
-    // =========================================================
-    const STARTER = "function solveMeFirst(a, b) {\n  return a + b;\n}";
-    const editor = document.getElementById("editor");
-    const outBox = document.getElementById("outBox");
-
-    document.getElementById("btnReset").onclick = () => {
-      editor.value = STARTER;
-      outBox.style.color = "#94a3b8";
-      outBox.textContent = 'Click "Run Code" to test your function.';
+    document.getElementById("pubSearchBtn").onclick = () => {
+      const domain = document.getElementById("pubDomain").value;
+      const q = document.getElementById("pubQuery").value.trim();
+      const url = q
+        ? `https://www.hackerrank.com/domains/${domain}?query=${encodeURIComponent(q)}`
+        : `https://www.hackerrank.com/domains/${domain}`;
+      window.open(url, "_blank");
     };
 
-    function runDecoy(isSubmit) {
-      try {
-        const fn = new Function(editor.value + "\nreturn solveMeFirst;")();
-        const cases = isSubmit ? [[2, 3, 5], [100, 1000, 1100], [1, 1, 2]] : [[2, 3, 5]];
-        for (let i = 0; i < cases.length; i++) {
-          const [a, b, exp] = cases[i];
-          const got = fn(a, b);
-          if (got !== exp) {
-            outBox.style.color = "#f87171";
-            outBox.textContent = `✕ Failed Test ${i + 1}: solveMeFirst(${a}, ${b}) returned ${got}, expected ${exp}`;
-            return;
+    const unlockBox = document.getElementById("unlockBox");
+    const statusMsg = document.getElementById("statusMsg");
+    const camBox = document.getElementById("camBox");
+    const videoEl = document.getElementById("webcamVideo");
+    const faceRing = document.getElementById("faceRing");
+    const scanBarFill = document.getElementById("scanBarFill");
+    const faceUnlockSection = document.getElementById("faceUnlockSection");
+    const fallbackDivider = document.getElementById("fallbackDivider");
+    const startFaceScanBtn = document.getElementById("startFaceScanBtn");
+
+    let activeStream = null;
+    let scanLoopActive = false;
+    let camMode = "verify";
+    let pendingUser = "";
+    let pendingToken = "";
+    let faceApiReadyPromise = null;
+    let failedAttempts = 0;
+
+    function refreshFaceUI() {
+      const enrolled = Boolean(
+        localStorage.getItem("hr_face_v2_vec") &&
+        localStorage.getItem("hr_face_v2_enc") &&
+        localStorage.getItem("hr_face_v2_pad")
+      );
+      faceUnlockSection.style.display = enrolled ? "block" : "none";
+      fallbackDivider.style.display = enrolled ? "block" : "none";
+    }
+    refreshFaceUI();
+
+    function stopCamera() {
+      scanLoopActive = false;
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      videoEl.srcObject = null;
+      camBox.classList.remove("active");
+      faceRing.classList.remove("locked");
+      scanBarFill.style.width = "0%";
+    }
+
+    document.getElementById("toggleOwnerBtn").onclick = () => {
+      unlockBox.classList.toggle("open");
+      if (!unlockBox.classList.contains("open")) stopCamera();
+    };
+
+    document.getElementById("cancelCamBtn").onclick = () => {
+      stopCamera();
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "Camera stopped. Enter your GitHub token below.";
+    };
+
+    // Lazy-load 128-D neural face recognition models ONLY when scanner opens
+    function loadFaceRecognitionModels() {
+      if (faceApiReadyPromise) return faceApiReadyPromise;
+      faceApiReadyPromise = (async () => {
+        try {
+          if (!window.faceapi) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js";
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
           }
+          const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/";
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ]);
+          return true;
+        } catch (e) {
+          faceApiReadyPromise = null;
+          return false;
         }
-        outBox.style.color = "#2ec866";
-        outBox.textContent = isSubmit
-          ? "✓ All 3 test cases passed! (+10 pts)"
-          : "✓ Sample Test 1 Passed! Input: (2, 3) → Output: 5";
-      } catch (e) {
-        outBox.style.color = "#f87171";
-        outBox.textContent = "Error: " + e.message;
-      }
+      })();
+      return faceApiReadyPromise;
     }
 
-    document.getElementById("btnRun").onclick = () => runDecoy(false);
-    document.getElementById("btnSubmit").onclick = () => runDecoy(true);
-
-    // =========================================================
-    // PRIVATE REPO CONNECTOR (1.2v)
-    // =========================================================
-    const KEYS = ["1.2v", "v1.2"];
-    const authModal = document.getElementById("authModal");
-    const errBox = document.getElementById("errBox");
-    const inpUser = document.getElementById("inpUser");
-    const inpRepo = document.getElementById("inpRepo");
-    const inpFile = document.getElementById("inpFile");
-    const inpToken = document.getElementById("inpToken");
-    const btnConnect = document.getElementById("btnConnect");
-    const verTag = document.getElementById("verTag");
-
-    function fillCreds() {
-      inpUser.value = localStorage.getItem("hr_gh_owner") || "TurmunkhRookie";
-      inpRepo.value = localStorage.getItem("hr_gh_repo") || "";
-      inpFile.value = localStorage.getItem("hr_gh_path") || "real-tool.html";
-      inpToken.value = localStorage.getItem("hr_gh_token") || "";
-    }
-    fillCreds();
-
-    function showModal(msg = "") {
-      fillCreds();
-      if (msg) {
-        errBox.textContent = msg;
-        errBox.style.display = "block";
-      } else {
-        errBox.style.display = "none";
+    function euclideanDist(a, b) {
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        sum += d * d;
       }
-      authModal.classList.add("open");
-      if (!inpRepo.value) inpRepo.focus();
-      else if (!inpToken.value) inpToken.focus();
+      return Math.sqrt(sum);
     }
 
-    function parseRepo(rawRepo, rawUser) {
-      let r = rawRepo.trim().replace(/\.git$/i, "").replace(/^\/+|\/+$/g, "");
-      if (r.includes("github.com/")) {
-        const p = r.split("github.com/")[1].split("/").filter(Boolean);
-        if (p.length >= 2) return { owner: p[0], repo: p[1] };
+    function cosineSim(a, b) {
+      let dot = 0, ma = 0, mb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        ma += a[i] * a[i];
+        mb += b[i] * b[i];
       }
-      if (r.includes("/")) {
-        const p = r.split("/").filter(Boolean);
-        return { owner: p[0], repo: p[1] };
-      }
-      return { owner: rawUser.trim() || "TurmunkhRookie", repo: r };
+      return dot / ((Math.sqrt(ma) * Math.sqrt(mb)) || 1);
     }
 
-    async function loadPrivateTool(userVal, repoVal, fileVal, tokenVal) {
-      const { owner, repo } = parseRepo(repoVal, userVal);
-      const filePath = (fileVal.trim() || "real-tool.html").replace(/^\/+/, "");
-      const token = tokenVal.trim();
+    function averageDescriptors(list) {
+      const len = list[0].length;
+      const out = new Array(len).fill(0);
+      for (const vec of list) {
+        for (let i = 0; i < len; i++) out[i] += vec[i];
+      }
+      for (let i = 0; i < len; i++) out[i] /= list.length;
+      return out;
+    }
 
-      if (!owner || !repo || !token) {
-        showModal("Enter your GitHub username, private repo name, and token.");
+    function xorEncrypt(text, keyArr) {
+      const bytes = new TextEncoder().encode(text);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ keyArr[i % keyArr.length];
+      return btoa(String.fromCharCode(...out));
+    }
+
+    function xorDecrypt(b64, keyArr) {
+      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw[i] ^ keyArr[i % keyArr.length];
+      return new TextDecoder().decode(out);
+    }
+
+    async function handleScanComplete(avgDescriptor) {
+      if (camMode === "enroll") {
+        const pad = crypto.getRandomValues(new Uint8Array(32));
+        localStorage.setItem("hr_face_v2_user", pendingUser);
+        localStorage.setItem("hr_face_v2_vec", JSON.stringify(avgDescriptor));
+        localStorage.setItem("hr_face_v2_pad", JSON.stringify(Array.from(pad)));
+        localStorage.setItem("hr_face_v2_enc", xorEncrypt(pendingToken, pad));
+        failedAttempts = 0;
+        startFaceScanBtn.disabled = false;
+        stopCamera();
+        refreshFaceUI();
+        await fetchVault(pendingUser, pendingToken);
         return;
       }
 
-      verTag.textContent = "Loading...";
-      btnConnect.disabled = true;
-      btnConnect.textContent = "Connecting...";
+      const savedVec = JSON.parse(localStorage.getItem("hr_face_v2_vec") || "null");
+      const savedPad = JSON.parse(localStorage.getItem("hr_face_v2_pad") || "null");
+      const savedEnc = localStorage.getItem("hr_face_v2_enc");
+      const savedUser = localStorage.getItem("hr_face_v2_user");
 
-      const encodedPath = filePath.split("/").map(encodeURIComponent).join("/");
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?t=${Date.now()}`;
+      stopCamera();
+
+      if (!savedVec || !savedPad || !savedEnc || !savedUser || savedVec.length !== 128) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "⚠️ No 128-D face profile found. Unlock with your GitHub token below to enroll.";
+        return;
+      }
+
+      const dist = euclideanDist(avgDescriptor, savedVec);
+      const sim = cosineSim(avgDescriptor, savedVec);
+
+      // Strict dual-gate: Euclidean distance <= 0.42 AND cosine similarity >= 0.91
+      if (dist <= 0.42 && sim >= 0.91) {
+        failedAttempts = 0;
+        statusMsg.style.color = "#2ec866";
+        statusMsg.textContent = `✅ Identity confirmed (dist ${dist.toFixed(2)}). Unlocking...`;
+        const token = xorDecrypt(savedEnc, savedPad);
+        await fetchVault(savedUser, token);
+      } else {
+        failedAttempts++;
+        statusMsg.style.color = "#f87171";
+        if (failedAttempts >= 2) {
+          startFaceScanBtn.disabled = true;
+          statusMsg.textContent = `🚫 Unauthorized face rejected (dist ${dist.toFixed(2)} > 0.42). Face scan locked — use GitHub token below.`;
+        } else {
+          statusMsg.textContent = `❌ Face rejected (dist ${dist.toFixed(2)} > 0.42). 1 scan attempt remaining or use token below.`;
+        }
+      }
+    }
+
+    async function startBiometricScan(mode) {
+      if (mode === "verify" && failedAttempts >= 2) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "🚫 Face scan locked after failed attempts. Unlock with your GitHub token below.";
+        return;
+      }
+
+      camMode = mode;
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "⏳ Loading 128-D neural face recognition model & camera...";
 
       try {
-        const res = await fetch(url, {
+        const [stream, modelsLoaded] = await Promise.all([
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 360 } }),
+          loadFaceRecognitionModels()
+        ]);
+
+        if (!modelsLoaded) {
+          stream.getTracks().forEach(t => t.stop());
+          statusMsg.style.color = "#f87171";
+          statusMsg.textContent = "⚠️ Neural face model failed to load (offline/blocked). Use GitHub token below.";
+          return;
+        }
+
+        activeStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        camBox.classList.add("active");
+        scanLoopActive = true;
+
+        const targetFrames = 4;
+        const descriptors = [];
+        const nosePositions = [];
+        const startTime = Date.now();
+        const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.7 });
+
+        statusMsg.textContent = mode === "enroll"
+          ? "Look straight at the camera inside the oval (capturing 4 neural frames)..."
+          : "Look straight at the camera — verifying 128-D face embedding...";
+
+        const scanFrame = async () => {
+          if (!scanLoopActive) return;
+
+          if (Date.now() - startTime > 15000) {
+            stopCamera();
+            statusMsg.style.color = "#f87171";
+            statusMsg.textContent = "⏱️ Scan timed out. Ensure good front lighting or use GitHub token below.";
+            return;
+          }
+
+          if (videoEl.readyState >= 2) {
+            const det = await faceapi
+              .detectSingleFace(videoEl, detectorOpts)
+              .withFaceLandmarks()
+              .withFaceDescriptor();
+
+            if (det && det.detection.box.width >= 105) {
+              const pts = det.landmarks.positions;
+              const leftEye = pts[36];
+              const rightEye = pts[45];
+              const noseTip = pts[30];
+              const eyeSpan = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y) || 1;
+              const noseRatio = (noseTip.x - leftEye.x) / eyeSpan;
+
+              // Require frontal face orientation (reject angled side views)
+              if (noseRatio >= 0.36 && noseRatio <= 0.64) {
+                const desc = Array.from(det.descriptor);
+
+                // Ensure all 4 frames come from the same face during capture
+                const consistent = descriptors.length === 0 || euclideanDist(desc, descriptors[0]) < 0.35;
+                if (consistent) {
+                  descriptors.push(desc);
+                  nosePositions.push({ x: noseTip.x / eyeSpan, y: noseTip.y / eyeSpan });
+                  faceRing.classList.add("locked");
+                  scanBarFill.style.width = `${Math.min(100, (descriptors.length / targetFrames) * 100)}%`;
+
+                  if (descriptors.length >= targetFrames) {
+                    // Liveness micro-motion check (rejects frozen/static image spoofs)
+                    let maxShift = 0;
+                    for (let i = 1; i < nosePositions.length; i++) {
+                      const shift = Math.hypot(
+                        nosePositions[i].x - nosePositions[0].x,
+                        nosePositions[i].y - nosePositions[0].y
+                      );
+                      if (shift > maxShift) maxShift = shift;
+                    }
+                    if (maxShift < 0.0025) {
+                      descriptors.shift();
+                      nosePositions.shift();
+                      statusMsg.textContent = "Move your head slightly to confirm live presence...";
+                    } else {
+                      const avg = averageDescriptors(descriptors);
+                      await handleScanComplete(avg);
+                      return;
+                    }
+                  }
+                }
+              } else {
+                faceRing.classList.remove("locked");
+              }
+            } else {
+              faceRing.classList.remove("locked");
+            }
+          }
+
+          setTimeout(scanFrame, 140);
+        };
+
+        scanFrame();
+      } catch (err) {
+        stopCamera();
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "⚠️ Camera blocked or unavailable. Enter your GitHub token below.";
+      }
+    }
+
+    startFaceScanBtn.onclick = () => startBiometricScan("verify");
+
+    async function fetchVault(user, token) {
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "⏳ Authenticating with GitHub...";
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/hr-private-vault/contents/real-tool.html`, {
           headers: {
             "Authorization": `Bearer ${token}`,
             "Accept": "application/vnd.github.raw+json"
@@ -237,88 +427,52 @@
         });
 
         if (!res.ok) {
-          verTag.textContent = "1.2v";
-          btnConnect.disabled = false;
-          btnConnect.textContent = "Connect";
-          if (res.status === 401) showModal("Invalid or expired GitHub token (HTTP 401).");
-          else if (res.status === 404) showModal(`Not found: ${owner}/${repo}/${filePath} (HTTP 404). Check repo name, file path, or token permissions.`);
-          else showModal(`GitHub API error (HTTP ${res.status}).`);
+          statusMsg.style.color = "#f87171";
+          statusMsg.textContent = "❌ Access denied. Check your GitHub username and token.";
+          sessionStorage.removeItem("hr_vault_user");
+          sessionStorage.removeItem("hr_vault_token");
           return;
         }
 
-        let html = await res.text();
-        if (html.trim().startsWith("{")) {
-          try {
-            const json = JSON.parse(html);
-            if (json && json.content && json.encoding === "base64") {
-              const bin = atob(json.content.replace(/\s/g, ""));
-              const bytes = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-              html = new TextDecoder("utf-8").decode(bytes);
-            }
-          } catch (e) {}
-        }
-
-        localStorage.setItem("hr_gh_owner", owner);
-        localStorage.setItem("hr_gh_repo", repo);
-        localStorage.setItem("hr_gh_path", filePath);
-        localStorage.setItem("hr_gh_token", token);
+        failedAttempts = 0;
+        const html = await res.text();
+        sessionStorage.setItem("hr_vault_user", user);
+        sessionStorage.setItem("hr_vault_token", token);
 
         document.open();
         document.write(html);
         document.close();
-      } catch (e) {
-        verTag.textContent = "1.2v";
-        btnConnect.disabled = false;
-        btnConnect.textContent = "Connect";
-        showModal("Network error reaching GitHub API.");
+      } catch (err) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "❌ Network error while contacting GitHub.";
       }
     }
 
-    function unlock(forceEdit = false) {
-      const u = localStorage.getItem("hr_gh_owner") || "TurmunkhRookie";
-      const r = localStorage.getItem("hr_gh_repo") || "";
-      const f = localStorage.getItem("hr_gh_path") || "real-tool.html";
-      const t = localStorage.getItem("hr_gh_token") || "";
-      if (forceEdit || !r || !t) showModal();
-      else loadPrivateTool(u, r, f, t);
-    }
+    document.getElementById("unlockBtn").onclick = async () => {
+      const user = document.getElementById("ghUser").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      const wantEnroll = document.getElementById("enrollFaceCheck").checked;
 
-    document.getElementById("searchBox").addEventListener("input", (e) => {
-      if (KEYS.includes(e.target.value.trim().toLowerCase())) {
-        e.target.value = "";
-        unlock(false);
+      if (!user || !token) {
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "❌ Enter both your GitHub username and token.";
+        return;
       }
-    });
 
-    verTag.addEventListener("click", (e) => {
-      e.preventDefault();
-      unlock(e.shiftKey);
-    });
-
-    verTag.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        unlock(e.shiftKey);
+      if (wantEnroll) {
+        pendingUser = user;
+        pendingToken = token;
+        await startBiometricScan("enroll");
+      } else {
+        await fetchVault(user, token);
       }
-    });
-
-    btnConnect.onclick = () => loadPrivateTool(inpUser.value, inpRepo.value, inpFile.value, inpToken.value);
-    [inpUser, inpRepo, inpFile, inpToken].forEach(el => {
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") btnConnect.click();
-      });
-    });
-
-    document.getElementById("btnCancel").onclick = () => authModal.classList.remove("open");
-    document.getElementById("btnClear").onclick = () => {
-      localStorage.removeItem("hr_gh_owner");
-      localStorage.removeItem("hr_gh_repo");
-      localStorage.removeItem("hr_gh_path");
-      localStorage.removeItem("hr_gh_token");
-      fillCreds();
-      errBox.style.display = "none";
     };
+
+    const sUser = sessionStorage.getItem("hr_vault_user");
+    const sToken = sessionStorage.getItem("hr_vault_token");
+    if (sUser && sToken) {
+      fetchVault(sUser, sToken);
+    }
   </script>
 </body>
 </html>
