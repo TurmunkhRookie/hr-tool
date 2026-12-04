@@ -22,6 +22,8 @@
     button:hover { background: #25a854; }
     button.sec { background: #263244; color: #e2e8f0; border: 1px solid #36455c; }
     button.sec:hover { background: #334155; }
+    button.danger { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+    button.danger:hover { background: #991b1b; }
     button.sm { padding: 5px 9px; font-size: 11px; }
 
     .contest-bar { background: #121924; border-bottom: 1px solid #263244; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -54,7 +56,7 @@
     #codeEditor { flex: 1; background: #0b1019; color: #f8fafc; border: none; border-radius: 0; font-family: "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.55; padding: 12px; resize: none; tab-size: 2; }
 
     .editor-actions { background: #161f2c; border-top: 1px solid #263244; border-bottom: 1px solid #263244; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .console-box { height: 175px; background: #090d14; padding: 12px; overflow-y: auto; font-family: monospace; font-size: 12px; }
+    .console-box { height: 185px; background: #090d14; padding: 12px; overflow-y: auto; font-family: monospace; font-size: 12px; }
     .test-pill { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
     .test-pass { background: rgba(46, 200, 102, 0.16); color: #2ec866; border: 1px solid rgba(46, 200, 102, 0.4); }
     .test-fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
@@ -66,9 +68,10 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
 
-    .hr-footer { background: #111824; border-top: 1px solid #263244; padding: 7px 18px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
-    #secretBuildTag { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 2px 6px; border-radius: 4px; }
+    .hr-footer { background: #111824; border-top: 1px solid #263244; padding: 7px 18px; font-size: 11px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    #secretBuildTag { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 2px 7px; border-radius: 4px; }
     #secretBuildTag:hover { color: #94a3b8; background: #1e293b; }
+    #fallbackBox { display: none; align-items: center; gap: 6px; }
   </style>
 </head>
 <body>
@@ -92,11 +95,12 @@
       <div class="contest-meta">
         <span style="font-size:12px; font-weight:700; color:#94a3b8;">Active Contest:</span>
         <select id="contestSelect" style="width:auto; font-weight:700;"></select>
-        <span class="timer-pill" id="contestTimer">⏱ 01:29:59</span>
+        <button class="danger sm" id="btnDeleteContest" style="display:none;">✕ Delete</button>
+        <span class="timer-pill" id="contestTimer">⏱ 01:30:00</span>
       </div>
       <div class="contest-meta">
         <span class="score-pill" id="contestScore">Score: 0 pts</span>
-        <span style="font-size:11px; color:#94a3b8;">Sandbox: WebWorker JS (ES2026)</span>
+        <button class="sec sm" id="btnResetScore" title="Reset solved progress">Reset Score</button>
       </div>
     </div>
 
@@ -110,7 +114,7 @@
 
       <div class="editor-pane">
         <div class="editor-toolbar">
-          <div style="font-size:12px; font-weight:700; color:#cbd5e1;">solution.js <span style="color:#64748b; font-weight:500;">(Node / V8 Sandbox)</span></div>
+          <div style="font-size:12px; font-weight:700; color:#cbd5e1;">solution.js <span style="color:#64748b; font-weight:500;">(Isolated Worker Sandbox)</span></div>
           <button class="sec sm" id="btnResetCode">↻ Reset Starter Code</button>
         </div>
         <div class="editor-wrap">
@@ -131,8 +135,15 @@
     </div>
 
     <div class="hr-footer">
-      <span>HackerRank Competitive Programming Environment • All test cases executed in isolated worker threads</span>
-      <span id="secretBuildTag" role="button" tabindex="0">Build 1.2v</span>
+      <span>HackerRank Competitive Programming Environment • Isolated WebWorker Judge</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="fallbackBox">
+          <span style="color:#f59e0b;">File not found in root — exact filename:</span>
+          <input type="text" id="customFileInput" value="real-tool.html" style="padding:3px 7px; width:135px;" />
+          <button class="sm" id="btnCustomFileGo">Open</button>
+        </div>
+        <span id="secretBuildTag" role="button" tabindex="0">Build 1.2v</span>
+      </div>
     </div>
   </div>
 
@@ -191,35 +202,83 @@
 
   <script>
     // =========================================================
-    // SECRET WORKSPACE UNLOCK (SUPPORTS 1.2v & v1.2 + FALLBACK)
+    // SAFE HELPERS
     // =========================================================
-    const UNLOCK_KEYS = ["v1.2", "1.2v"];
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-    async function unlockPrivateWorkspace() {
+    function safeReadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeWriteJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    // =========================================================
+    // AUTO-DETECTING WORKSPACE UNLOCK (NO 404 TRAP)
+    // =========================================================
+    const UNLOCK_KEYS = ["v1.2", "1.2v", "1.2"];
+
+    function getCandidateFiles() {
+      const saved = localStorage.getItem("hr_target_file");
+      const list = [
+        saved,
+        "real-tool.html",
+        "real_tool.html",
+        "Real-tool.html",
+        "realtool.html",
+        "tool.html",
+        "workspace.html"
+      ];
+      return list.filter((v, i, arr) => v && arr.indexOf(v) === i);
+    }
+
+    async function loadTargetHtml(file) {
+      const res = await fetch(`${encodeURI(file)}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const html = await res.text();
+      if (!html || html.includes('id="decoyApp"')) return null;
+      return html;
+    }
+
+    async function unlockPrivateWorkspace(explicitFile = "") {
       const tag = document.getElementById("secretBuildTag");
+      const fallbackBox = document.getElementById("fallbackBox");
       const prevText = tag.textContent;
-      tag.textContent = "Loading...";
+      tag.textContent = "Checking...";
 
-      // Local Chromebook file:// fallback (Chrome blocks fetch() on file:// URLs)
       if (window.location.protocol === "file:") {
-        window.location.href = "real-tool.html";
+        window.location.href = explicitFile || getCandidateFiles()[0] || "real-tool.html";
         return;
       }
 
-      try {
-        const res = await fetch("real-tool.html?t=" + Date.now());
-        if (!res.ok) {
-          tag.textContent = `Missing real-tool.html (HTTP ${res.status})`;
-          setTimeout(() => { tag.textContent = prevText; }, 4000);
-          return;
-        }
-        const html = await res.text();
-        document.open();
-        document.write(html);
-        document.close();
-      } catch (e) {
-        window.location.href = "real-tool.html";
+      const candidates = explicitFile ? [explicitFile] : getCandidateFiles();
+      for (const file of candidates) {
+        try {
+          const html = await loadTargetHtml(file);
+          if (html) {
+            localStorage.setItem("hr_target_file", file);
+            document.open();
+            document.write(html);
+            document.close();
+            return;
+          }
+        } catch (e) {}
       }
+
+      tag.textContent = prevText;
+      fallbackBox.style.display = "flex";
     }
 
     document.getElementById("accessSearchInput").addEventListener("input", (e) => {
@@ -242,6 +301,11 @@
       }
     });
 
+    document.getElementById("btnCustomFileGo").onclick = () => {
+      const customName = document.getElementById("customFileInput").value.trim();
+      if (customName) unlockPrivateWorkspace(customName);
+    };
+
     // =========================================================
     // BUILT-IN HACKERRANK CONTESTS & CHALLENGES
     // =========================================================
@@ -250,6 +314,7 @@
         id: "weekly-42",
         title: "Weekly Algorithm Sprint #42",
         durationSec: 5400,
+        builtin: true,
         problems: [
           {
             id: "two-sum",
@@ -257,7 +322,7 @@
             diff: "Easy",
             points: 20,
             fnName: "twoSum",
-            description: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices <code>[i, j]</code> (with <code>i &lt; j</code>) of the two numbers such that they add up to <code>target</code>.<br/><br/><b>Constraints:</b> 2 &le; nums.length &le; 10<sup>4</sup>, exactly one valid pair exists.",
+            descriptionHtml: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices <code>[i, j]</code> (with <code>i &lt; j</code>) of the two numbers such that they add up to <code>target</code>.<br/><br/><b>Constraints:</b> 2 &le; nums.length &le; 10<sup>4</sup>, exactly one valid pair exists.",
             sampleIn: "nums = [2, 7, 11, 15], target = 9",
             sampleOut: "[0, 1]",
             starterCode: "function twoSum(nums, target) {\n  const seen = new Map();\n  // Return [i, j]\n  \n}",
@@ -274,7 +339,7 @@
             diff: "Medium",
             points: 40,
             fnName: "isValidBrackets",
-            description: "Given a string <code>s</code> containing just the characters <code>'('</code>, <code>')'</code>, <code>'{'</code>, <code>'}'</code>, <code>'['</code> and <code>']'</code>, return <code>true</code> if the input string is valid, or <code>false</code> otherwise.<br/><br/><b>Constraints:</b> 1 &le; s.length &le; 10<sup>4</sup>.",
+            descriptionHtml: "Given a string <code>s</code> containing just the characters <code>'('</code>, <code>')'</code>, <code>'{'</code>, <code>'}'</code>, <code>'['</code> and <code>']'</code>, return <code>true</code> if the input string is valid, or <code>false</code> otherwise.<br/><br/><b>Constraints:</b> 1 &le; s.length &le; 10<sup>4</sup>.",
             sampleIn: 's = "{[()]}"',
             sampleOut: "true",
             starterCode: "function isValidBrackets(s) {\n  // Return boolean\n  \n}",
@@ -291,7 +356,7 @@
             diff: "Medium",
             points: 50,
             fnName: "maxSubArray",
-            description: "Given an integer array <code>nums</code>, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.<br/><br/><b>Constraints:</b> 1 &le; nums.length &le; 10<sup>5</sup>, -10<sup>4</sup> &le; nums[i] &le; 10<sup>4</sup>.",
+            descriptionHtml: "Given an integer array <code>nums</code>, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.<br/><br/><b>Constraints:</b> 1 &le; nums.length &le; 10<sup>5</sup>, -10<sup>4</sup> &le; nums[i] &le; 10<sup>4</sup>.",
             sampleIn: "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
             sampleOut: "6",
             starterCode: "function maxSubArray(nums) {\n  // Kadane's algorithm\n  \n}",
@@ -308,6 +373,7 @@
         id: "ds-bootcamp",
         title: "Data Structures & Strings Cup",
         durationSec: 3600,
+        builtin: true,
         problems: [
           {
             id: "longest-unique",
@@ -315,7 +381,7 @@
             diff: "Medium",
             points: 45,
             fnName: "lengthOfLongestSubstring",
-            description: "Given a string <code>s</code>, return the length of the longest contiguous substring without duplicate characters.",
+            descriptionHtml: "Given a string <code>s</code>, return the length of the longest contiguous substring without duplicate characters.",
             sampleIn: 's = "abcabcbb"',
             sampleOut: "3",
             starterCode: "function lengthOfLongestSubstring(s) {\n  // Sliding window\n  \n}",
@@ -332,7 +398,7 @@
             diff: "Hard",
             points: 80,
             fnName: "searchRotated",
-            description: "Given a sorted integer array <code>nums</code> rotated at an unknown pivot and an integer <code>target</code>, return the index of <code>target</code> in <code>O(log n)</code> time, or <code>-1</code> if not found.",
+            descriptionHtml: "Given a sorted integer array <code>nums</code> rotated at an unknown pivot and an integer <code>target</code>, return the index of <code>target</code> in <code>O(log n)</code> time, or <code>-1</code> if not found.",
             sampleIn: "nums = [4, 5, 6, 7, 0, 1, 2], target = 0",
             sampleOut: "4",
             starterCode: "function searchRotated(nums, target) {\n  // Return index or -1\n  \n}",
@@ -347,9 +413,9 @@
       }
     ];
 
-    let customContests = JSON.parse(localStorage.getItem("hr_custom_contests") || "[]");
-    let solvedMap = JSON.parse(localStorage.getItem("hr_solved_map") || "{}");
-    let codeDrafts = JSON.parse(localStorage.getItem("hr_code_drafts") || "{}");
+    let customContests = safeReadJSON("hr_custom_contests", []);
+    let solvedMap = safeReadJSON("hr_solved_map", {});
+    let codeDrafts = safeReadJSON("hr_code_drafts", {});
 
     let activeContestIdx = 0;
     let activeProbIdx = 0;
@@ -377,7 +443,7 @@
       updateLineNumbers();
       const prob = allContests()[activeContestIdx].problems[activeProbIdx];
       codeDrafts[prob.id] = codeEditor.value;
-      localStorage.setItem("hr_code_drafts", JSON.stringify(codeDrafts));
+      safeWriteJSON("hr_code_drafts", codeDrafts);
     });
     codeEditor.addEventListener("scroll", () => {
       document.getElementById("lineNums").scrollTop = codeEditor.scrollTop;
@@ -395,10 +461,15 @@
 
     function renderContestUI() {
       const contests = allContests();
-      const select = document.getElementById("contestSelect");
-      select.innerHTML = contests.map((c, idx) => `<option value="${idx}" ${idx === activeContestIdx ? "selected" : ""}>${c.title}</option>`).join("");
-
+      if (activeContestIdx >= contests.length) activeContestIdx = 0;
       const contest = contests[activeContestIdx];
+      if (activeProbIdx >= contest.problems.length) activeProbIdx = 0;
+
+      const select = document.getElementById("contestSelect");
+      select.innerHTML = contests.map((c, idx) => `<option value="${idx}" ${idx === activeContestIdx ? "selected" : ""}>${esc(c.title)}</option>`).join("");
+
+      document.getElementById("btnDeleteContest").style.display = contest.builtin ? "none" : "inline-block";
+
       const totalPts = contest.problems.reduce((sum, p) => sum + (solvedMap[p.id] ? p.points : 0), 0);
       const maxPts = contest.problems.reduce((sum, p) => sum + p.points, 0);
       document.getElementById("contestScore").textContent = `Score: ${totalPts} / ${maxPts} pts`;
@@ -410,10 +481,10 @@
         return `
           <div class="prob-card ${idx === activeProbIdx ? "active" : ""}" data-pidx="${idx}">
             <div class="prob-card-top">
-              <span>${isSolved ? "✅ " : ""}${p.title}</span>
+              <span>${isSolved ? "✅ " : ""}${esc(p.title)}</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="${diffCls}">${p.diff}</span>
+              <span class="${diffCls}">${esc(p.diff)}</span>
               <span style="font-size:11px; color:#94a3b8;">${p.points} pts</span>
             </div>
           </div>
@@ -429,18 +500,20 @@
 
       const prob = contest.problems[activeProbIdx];
       const diffCls = prob.diff === "Easy" ? "diff-easy" : prob.diff === "Hard" ? "diff-hard" : "diff-med";
+      const descBody = prob.descriptionHtml ? prob.descriptionHtml : esc(prob.description || "").replace(/\n/g, "<br/>");
+
       document.getElementById("problemPane").innerHTML = `
-        <h2>${prob.title}</h2>
+        <h2>${esc(prob.title)}</h2>
         <div class="tag-row">
-          <span class="${diffCls}" style="font-weight:700;">${prob.diff}</span>
+          <span class="${diffCls}" style="font-weight:700;">${esc(prob.diff)}</span>
           <span>• Max Score: <b>${prob.points}</b></span>
-          <span>• Function: <code>${prob.fnName}()</code></span>
+          <span>• Function: <code>${esc(prob.fnName)}()</code></span>
         </div>
-        <div>${prob.description}</div>
+        <div>${descBody}</div>
         <div style="margin-top:14px; font-weight:700; color:#f8fafc;">Sample Input</div>
-        <div class="sample-box">${prob.sampleIn}</div>
+        <div class="sample-box">${esc(prob.sampleIn)}</div>
         <div style="font-weight:700; color:#f8fafc;">Sample Output</div>
-        <div class="sample-box">${prob.sampleOut}</div>
+        <div class="sample-box">${esc(prob.sampleOut)}</div>
       `;
 
       codeEditor.value = codeDrafts[prob.id] !== undefined ? codeDrafts[prob.id] : prob.starterCode;
@@ -454,14 +527,34 @@
       renderContestUI();
     };
 
+    document.getElementById("btnDeleteContest").onclick = () => {
+      const contest = allContests()[activeContestIdx];
+      if (!contest || contest.builtin) return;
+      customContests = customContests.filter(c => c.id !== contest.id);
+      safeWriteJSON("hr_custom_contests", customContests);
+      activeContestIdx = 0;
+      activeProbIdx = 0;
+      remainingSec = allContests()[0].durationSec || 5400;
+      renderContestUI();
+    };
+
+    document.getElementById("btnResetScore").onclick = () => {
+      solvedMap = {};
+      safeWriteJSON("hr_solved_map", solvedMap);
+      renderContestUI();
+    };
+
     document.getElementById("btnResetCode").onclick = () => {
       const prob = allContests()[activeContestIdx].problems[activeProbIdx];
       delete codeDrafts[prob.id];
-      localStorage.setItem("hr_code_drafts", JSON.stringify(codeDrafts));
+      safeWriteJSON("hr_code_drafts", codeDrafts);
       codeEditor.value = prob.starterCode;
       updateLineNumbers();
     };
 
+    // =========================================================
+    // ISOLATED WEB WORKER CODE JUDGE (DEEP-EQUAL + CONSOLE.LOG)
+    // =========================================================
     function executeTests(includeHidden) {
       const prob = allContests()[activeContestIdx].problems[activeProbIdx];
       const tests = includeHidden ? prob.tests : prob.tests.filter(t => !t.hidden);
@@ -473,13 +566,41 @@
       consoleOut.innerHTML = `<div style="color:#38bdf8;">Compiling &amp; executing ${tests.length} test case(s)...</div>`;
 
       const workerSrc = `
+        function fmt(val) {
+          if (val === undefined) return "undefined";
+          if (typeof val === "number" && Number.isNaN(val)) return "NaN";
+          try { return JSON.stringify(val); } catch (e) { return String(val); }
+        }
+        function deepEqual(a, b) {
+          if (Object.is(a, b)) return true;
+          if (typeof a !== typeof b || a === null || b === null) return false;
+          if (Array.isArray(a) !== Array.isArray(b)) return false;
+          if (Array.isArray(a)) {
+            if (a.length !== b.length) return false;
+            for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+            return true;
+          }
+          if (typeof a === "object") {
+            const ka = Object.keys(a), kb = Object.keys(b);
+            if (ka.length !== kb.length) return false;
+            for (const k of ka) if (!Object.prototype.hasOwnProperty.call(b, k) || !deepEqual(a[k], b[k])) return false;
+            return true;
+          }
+          return false;
+        }
         self.onmessage = function(e) {
           const { code, fnName, tests } = e.data;
+          const logs = [];
+          const customConsole = {
+            log: (...args) => { if (logs.length < 30) logs.push(args.map(fmt).join(" ")); },
+            warn: (...args) => { if (logs.length < 30) logs.push(args.map(fmt).join(" ")); },
+            error: (...args) => { if (logs.length < 30) logs.push(args.map(fmt).join(" ")); }
+          };
           try {
-            const factory = new Function(code + "\\nreturn typeof " + fnName + " === 'function' ? " + fnName + " : null;");
-            const fn = factory();
+            const factory = new Function("console", code + "\\nreturn typeof " + fnName + " === 'function' ? " + fnName + " : null;");
+            const fn = factory(customConsole);
             if (!fn) {
-              self.postMessage({ error: "Function '" + fnName + "' is not defined." });
+              self.postMessage({ error: "Function '" + fnName + "' is not defined.", logs });
               return;
             }
             const results = tests.map((t, idx) => {
@@ -487,20 +608,20 @@
               const t0 = performance.now();
               const actual = fn(...clonedArgs);
               const ms = (performance.now() - t0).toFixed(2);
-              const passed = JSON.stringify(actual) === JSON.stringify(t.expected);
+              const passed = deepEqual(actual, t.expected);
               return {
                 idx,
                 hidden: t.hidden,
                 passed,
                 ms,
-                input: t.hidden ? "[Hidden Input]" : JSON.stringify(t.args),
-                expected: t.hidden ? "[Hidden]" : JSON.stringify(t.expected),
-                actual: t.hidden && !passed ? "[Hidden Output]" : JSON.stringify(actual)
+                input: t.hidden ? "[Hidden Input]" : fmt(t.args),
+                expected: t.hidden ? "[Hidden]" : fmt(t.expected),
+                actual: t.hidden && !passed ? "[Hidden Output]" : fmt(actual)
               };
             });
-            self.postMessage({ results });
+            self.postMessage({ results, logs });
           } catch (err) {
-            self.postMessage({ error: err && err.message ? err.message : String(err) });
+            self.postMessage({ error: err && err.message ? err.message : String(err), logs });
           }
         };
       `;
@@ -521,9 +642,13 @@
         worker.terminate();
         URL.revokeObjectURL(blobUrl);
 
+        const logsHtml = (e.data.logs && e.data.logs.length)
+          ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid #1e293b; color:#94a3b8;"><b>stdout:</b><pre style="margin:4px 0; color:#cbd5e1;">${esc(e.data.logs.join("\n"))}</pre></div>`
+          : "";
+
         if (e.data.error) {
           statusEl.textContent = "❌ Runtime Error";
-          consoleOut.innerHTML = `<div style="color:#f87171; font-weight:700;">Runtime Error:</div><pre style="color:#fecaca; margin:6px 0;">${e.data.error}</pre>`;
+          consoleOut.innerHTML = `<div style="color:#f87171; font-weight:700;">Runtime Error:</div><pre style="color:#fecaca; margin:6px 0;">${esc(e.data.error)}</pre>${logsHtml}`;
           return;
         }
 
@@ -533,12 +658,12 @@
 
         if (allPassed && includeHidden) {
           solvedMap[prob.id] = true;
-          localStorage.setItem("hr_solved_map", JSON.stringify(solvedMap));
+          safeWriteJSON("hr_solved_map", solvedMap);
           renderContestUI();
         }
 
         const pills = results.map(r =>
-          `<span class="test-pill ${r.passed ? "test-pass" : "test-fail"}">${r.passed ? "✓" : "✕"} Case ${r.idx + 1} (${r.ms}ms)</span>`
+          `<span class="test-pill ${r.passed ? "test-pass" : "test-fail"}">${r.passed ? "✓" : "✕"} Case ${r.idx + 1} (${esc(r.ms)}ms)</span>`
         ).join("");
 
         const firstFail = results.find(r => !r.passed);
@@ -546,12 +671,12 @@
           ? `<div style="color:#2ec866; font-weight:700; margin-top:6px;">🎉 ${includeHidden ? `Accepted! +${prob.points} pts awarded.` : "All sample test cases passed! Ready to Submit."}</div>`
           : `<div style="color:#f87171; margin-top:6px;">
               <b>Failed on Test Case ${firstFail.idx + 1}:</b><br/>
-              Input: <code>${firstFail.input}</code><br/>
-              Expected: <code>${firstFail.expected}</code><br/>
-              Your Output: <code>${firstFail.actual}</code>
+              Input: <code>${esc(firstFail.input)}</code><br/>
+              Expected: <code>${esc(firstFail.expected)}</code><br/>
+              Your Output: <code>${esc(firstFail.actual)}</code>
             </div>`;
 
-        consoleOut.innerHTML = pills + detailHtml;
+        consoleOut.innerHTML = pills + detailHtml + logsHtml;
       };
 
       worker.postMessage({ code: userCode, fnName: prob.fnName, tests });
@@ -560,6 +685,9 @@
     document.getElementById("btnRunSample").onclick = () => executeTests(false);
     document.getElementById("btnSubmitCode").onclick = () => executeTests(true);
 
+    // =========================================================
+    // CUSTOM CONTEST CREATOR MODAL
+    // =========================================================
     const modal = document.getElementById("customModal");
     document.getElementById("btnOpenModal").onclick = () => modal.classList.add("open");
     document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
@@ -570,28 +698,33 @@
       const pTitle = document.getElementById("cProbTitle").value.trim() || "Custom Challenge #1";
       const [diff, ptsStr] = document.getElementById("cDiff").value.split("|");
       const desc = document.getElementById("cDesc").value.trim() || "Implement the function to pass all test cases.";
-      const fnName = document.getElementById("cFnName").value.trim() || "solve";
+      const fnName = document.getElementById("cFnName").value.trim().replace(/[^a-zA-Z0-9_$]/g, "") || "solve";
       const starter = document.getElementById("cStarter").value.replace(/\\n/g, "\n");
       const rawTests = document.getElementById("cTests").value.trim().split("\n").filter(Boolean);
 
       const parsedTests = [];
-      rawTests.forEach((line, i) => {
-        const parts = line.split("->");
-        if (parts.length === 2) {
-          try {
-            const args = JSON.parse(parts[0].trim());
-            const expected = JSON.parse(parts[1].trim());
-            parsedTests.push({
-              args: Array.isArray(args) ? args : [args],
-              expected,
-              hidden: i >= 2
-            });
-          } catch (err) {}
+      for (let i = 0; i < rawTests.length; i++) {
+        const parts = rawTests[i].split("->");
+        if (parts.length !== 2) {
+          alert(`Line ${i + 1} must use "->" between input array and expected output.`);
+          return;
         }
-      });
+        try {
+          const args = JSON.parse(parts[0].trim());
+          const expected = JSON.parse(parts[1].trim());
+          parsedTests.push({
+            args: Array.isArray(args) ? args : [args],
+            expected,
+            hidden: i >= 2
+          });
+        } catch (err) {
+          alert(`Invalid JSON on test case line ${i + 1}. Example format: [[1, 2], 3] -> true`);
+          return;
+        }
+      }
 
       if (!parsedTests.length) {
-        alert("Add at least one valid test case in JSON format, e.g.: [[1, 2], 3] -> true");
+        alert("Add at least one test case, e.g.: [[1, 2], 3] -> true");
         return;
       }
 
@@ -599,13 +732,14 @@
         id: "custom-" + Date.now(),
         title: cTitle,
         durationSec: durMin * 60,
+        builtin: false,
         problems: [{
           id: "prob-" + Date.now(),
           title: pTitle,
           diff,
           points: Number(ptsStr) || 50,
           fnName,
-          description: desc.replace(/\n/g, "<br/>"),
+          description: desc,
           sampleIn: JSON.stringify(parsedTests[0].args),
           sampleOut: JSON.stringify(parsedTests[0].expected),
           starterCode: starter,
@@ -614,7 +748,7 @@
       };
 
       customContests.push(newContest);
-      localStorage.setItem("hr_custom_contests", JSON.stringify(customContests));
+      safeWriteJSON("hr_custom_contests", customContests);
 
       const fb = (localStorage.getItem("hr_ws_fb") || "").trim().replace(/\/+$/, "");
       if (fb) {
